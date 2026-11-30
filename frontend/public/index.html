@@ -4,6 +4,7 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Doceiro — mercado de colecionáveis fofos</title>
+        <meta name="description" content="Colecionáveis artesanais: bonecos, art toys, chaveiros e plush feitos à mão. Embalagem-presente, frete grátis acima de R$ 199." />
         <link rel="stylesheet" href="../styles/index.css" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,392 +14,756 @@
         />
         <script type="module" src="../src/pages/index.ts"></script>
     </head>
-    <body class="min-h-screen bg-background">
-        <!-- Yangyang pelo topo ---------------------------------------- -->
-        <header
-            class="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl"
-        >
-            <div class="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
-                <a href="/" class="flex items-center gap-2">
-                    <span
-                        class="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm"
-                        ><svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            width="16"
-                            height="16"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            ><path
-                                d="M12 7C10.5 4.5 8 3 5.5 3 3 3 1.5 5 1.5 7.5c0 3 3.5 4 6 4.5L12 7ZM12 7c1.5-2.5 4-4 6.5-4C21 3 22.5 5 22.5 7.5c0 3-3.5 4-6 4.5L12 7Z"
-                            /><circle cx="12" cy="12" r="2.5" /></svg
-                        ></span
-                    >
-                    <span class="title-serif text-lg font-semibold">Doceiro</span>
+    <body class="min-h-screen bg-background" x-data="{ searchQuery: '', activeTab: 'all' }">
+        <!-- ===== ARCADE FACADE HEADER ===== -->
+        <header class="sticky top-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-2xl" role="banner">
+            <!-- Neon sign bar -->
+            <div class="border-b border-border/30 bg-gradient-to-r from-primary/5 via-transparent to-secondary/5 px-4 py-2">
+                <div class="mx-auto max-w-7xl flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3" aria-hidden="true">
+                        <span class="neon-text-pink text-sm font-mono tracking-wider">▶ ARCADE MODE</span>
+                        <span class="text-muted-foreground text-xs">PRIZE CORNER · COQUETTE EDITION</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs text-muted-foreground font-mono">
+                        <span>FRETE GRÁTIS > R$ 199</span>
+                        <span class="px-2 py-0.5 rounded bg-primary/10 text-primary">EMBALAGEM PRESENTE</span>
+                        <span>ENTREGA COM CARINHO</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main navigation -->
+            <nav class="mx-auto max-w-7xl px-4 h-16 flex items-center gap-6" role="navigation" aria-label="Principal">
+                <!-- Logo / Brand -->
+                <a href="/" class="flex items-center gap-3 shrink-0" aria-label="Doceiro - Início">
+                    <span class="relative grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[var(--shadow-claw)]">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 7C10.5 4.5 8 3 5.5 3 3 3 1.5 5 1.5 7.5c0 3 3.5 4 6 4.5L12 7ZM12 7c1.5-2.5 4-4 6.5-4C21 3 22.5 5 22.5 7.5c0 3-3.5 4-6 4.5L12 7Z" />
+                            <circle cx="12" cy="12" r="2.5" />
+                        </svg>
+                    </span>
+                    <span class="font-display italic text-xl font-semibold text-foreground">Doceiro</span>
+                    <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-pill bg-primary/10 text-primary text-xs font-medium">colecionáveis fofos</span>
                 </a>
 
-                <nav class="hidden items-center gap-1 md:flex">
-                    <z-button variant="ghost" size="sm">Figuras</z-button>
-                    <z-button variant="ghost" size="sm">Chaveiros</z-button>
-                    <z-button variant="ghost" size="sm">Adesivos</z-button>
-                    <z-button variant="ghost" size="sm">Plush</z-button>
-                </nav>
+                <!-- Category tabs (machine selectors) -->
+                <div class="hidden md:flex flex-1 justify-center" role="tablist" aria-label="Categorias de colecionáveis">
+                    <div class="tabs-machine" role="tablist">
+                        <button role="tab" aria-selected="true" class="tab-machine active" data-tab="all" aria-controls="panel-all">Todas as máquinas</button>
+                        <button role="tab" aria-selected="false" class="tab-machine" data-tab="figuras" aria-controls="panel-figuras">Figuras</button>
+                        <button role="tab" aria-selected="false" class="tab-machine" data-tab="chaveiros" aria-controls="panel-chaveiros">Chaveiros</button>
+                        <button role="tab" aria-selected="false" class="tab-machine" data-tab="plush" aria-controls="panel-plush">Plush</button>
+                        <button role="tab" aria-selected="false" class="tab-machine" data-tab="adesivos" aria-controls="panel-adesivos">Adesivos</button>
+                    </div>
+                </div>
 
-                <div class="ml-auto flex items-center gap-2">
-                    <z-theme-toggle></z-theme-toggle>
-                    <z-tooltip content="Favoritos">
+                <!-- Mobile category dropdown -->
+                <div class="md:hidden flex-1">
+                    <z-dropdown trigger="categoria" class="w-full">
+                        <z-dropdown-label>escolha sua máquina</z-dropdown-label>
+                        <z-dropdown-item data-tab="all" aria-label="Todas">Todas as máquinas</z-dropdown-item>
+                        <z-dropdown-separator></z-dropdown-separator>
+                        <z-dropdown-item data-tab="figuras">Figuras artesanais</z-dropdown-item>
+                        <z-dropdown-item data-tab="chaveiros">Chaveiros fofos</z-dropdown-item>
+                        <z-dropdown-item data-tab="plush">Plush & bonecos</z-dropdown-item>
+                        <z-dropdown-item data-tab="adesivos">Adesivos & stationery</z-dropdown-item>
+                    </z-dropdown>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Theme toggle -->
+                    <z-theme-toggle class="size-10 rounded-xl glass-panel border border-border/50" aria-label="Alternar tema"></z-theme-toggle>
+
+                    <!-- Favorites -->
+                    <z-tooltip content="Seus favoritos" class="relative">
                         <button
                             type="button"
-                            class="grid size-9 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-primary"
+                            class="size-10 rounded-xl glass-panel border border-border/50 text-muted-foreground transition-all hover:text-primary hover:border-primary/30"
                             aria-label="Favoritos"
                         >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            >
-                                <path
-                                    d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
-                                />
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
                             </svg>
                         </button>
                     </z-tooltip>
 
+                    <!-- Cart - Prize Chute -->
                     <button
                         type="button"
-                        class="relative grid size-9 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-primary"
-                        @click="document.getElementById('carrinho').show()"
+                        class="relative size-10 rounded-xl glass-panel border border-border/50 text-muted-foreground transition-all hover:text-primary hover:border-primary/30"
+                        @click="$refs.cartSheet.show()"
                         aria-label="Abrir carrinho"
+                        aria-haspopup="dialog"
                     >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            width="16"
-                            height="16"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="8" cy="21" r="1" />
                             <circle cx="19" cy="21" r="1" />
-                            <path
-                                d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
-                            />
+                            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
                         </svg>
                         <span
-                            class="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground"
-                            x-data
+                            class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-pill bg-primary text-[10px] font-semibold text-primary-foreground animate-prize-pop"
                             x-text="$store.cart.count"
+                            x-show="$store.cart.count > 0"
                             >0</span
                         >
+                        <span class="sr-only">Carrinho: <span x-text="$store.cart.count"></span> itens</span>
                     </button>
                 </div>
-            </div>
+            </nav>
         </header>
 
-        <!-- Hero ------------------------------------------------------ -->
-        <section class="coquette-hero border-b border-border/60">
-            <div class="mx-auto max-w-7xl px-4 py-16 sm:py-24">
-                <div class="max-w-xl space-y-6">
-                    <div class="flex gap-2">
-                        <z-badge variant="secondary">novo</z-badge>
-                        <z-badge>coleção pastel</z-badge>
+        <!-- ===== HERO: ARCADE FACADE ===== -->
+        <section class="relative overflow-hidden scanlines" aria-labelledby="hero-title" style="background:
+            radial-gradient(ellipse 60% 40% at 10% 0%, var(--primary-dim), transparent 60%),
+            radial-gradient(ellipse 50% 40% at 90% 10%, var(--secondary-dim), transparent 55%),
+            radial-gradient(ellipse 60% 40% at 100% 100%, var(--accent-dim), transparent 60%),
+            linear-gradient(180deg, oklch(0.995 0.012 88), var(--background));
+        ">
+            <div class="mx-auto max-w-7xl px-4 py-16 sm:py-24 lg:py-32 relative z-10">
+                <!-- Neon Sign -->
+                <div class="max-w-3xl mx-auto text-center mb-12 animate-prize-pop" role="img" aria-label="Letreiro neon Doceiro">
+                    <div class="inline-flex items-center gap-3 px-6 py-4 rounded-2xl glass-panel border border-primary/30 shadow-[var(--shadow-neon-pink)]">
+                        <span class="neon-text-pink font-mono text-sm tracking-widest">◉ LIVE</span>
+                        <span class="font-display italic text-2xl sm:text-3xl font-semibold text-foreground">DOCEIRO</span>
+                        <span class="neon-text-lavender font-mono text-sm tracking-widest">PRIZE CORNER ◉</span>
                     </div>
-                    <h1 class="title-serif text-5xl leading-tight font-semibold sm:text-6xl">
-                        colecionáveis tão fofinhos que você vai querer abraçar
-                        a página inteira
+                </div>
+
+                <div class="max-w-3xl mx-auto space-y-8 text-center">
+                    <div class="flex justify-center gap-2 flex-wrap">
+                        <span class="badge-ticket badge-new animate-ticket-print">🆕 Nova Coleção</span>
+                        <span class="badge-ticket badge-popular" style="animation-delay: 100ms;">✨ Artesanal</span>
+                        <span class="badge-ticket badge-limited" style="animation-delay: 200ms;">🎀 Edição Limitada</span>
+                    </div>
+
+                    <h1 id="hero-title" class="font-display italic text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-semibold leading-tight text-foreground">
+                        colecionáveis tão fofinhos
+                        <br />
+                        <span class="neon-text-pink">que você vai querer abraçar</span>
+                        <br />
+                        a máquina inteira
                     </h1>
-                    <p class="text-lg text-muted-foreground">
-                        bonecos, art toys, chaveiros e plush feitos à mão, com
-                        frete grátis acima de R$ 199.
+
+                    <p class="text-lg sm:text-xl text-muted-foreground max-w-xl mx-auto">
+                        bonecos, art toys, chaveiros e plush feitos à mão — cada peça única,
+                        embalada com laço, cartão de gratidão e adesivo surpresa ✨
                     </p>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <z-button size="lg">Explorar coleção</z-button>
-                        <z-button variant="outline" size="lg"
-                            >Lembranças vintage</z-button
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                        <button
+                            type="button"
+                            class="btn-primary btn-lg cursor-claw w-full sm:w-auto animate-prize-pop"
+                            style="animation-delay: 300ms;"
                         >
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 12V7H5" />
+                                <path d="M16 7l-4-4-4 4" />
+                                <path d="M12 7v10" />
+                            </svg>
+                            Explorar todas as máquinas
+                        </button>
+                        <button
+                            type="button"
+                            class="btn-outline btn-lg w-full sm:w-auto"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mr-2">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 6v6l4 2" />
+                            </svg>
+                            Ver coleções vintage
+                        </button>
                     </div>
+
+                    <!-- Trust indicators -->
+                    <div class="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground pt-4 border-t border-border/30">
+                        <span class="flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                            Feito à mão
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12V7H5" /><path d="M16 7l-4-4-4 4" /><path d="M12 7v10" /></svg>
+                            Embalagem presente
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                            Frete grátis > R$ 199
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>
+                            Trocas em 30 dias
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Hero Display Cases (3 featured products on conveyor) -->
+                <div class="mt-16 relative" aria-label="Vitrine de destaque">
+                    <div class="absolute inset-0 flex items-center pointer-events-none" aria-hidden="true">
+                        <div class="w-full h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
+                    </div>
+                    <div class="flex gap-4 overflow-x-auto pb-4 snap-x animate-conveyor" style="scroll-snap-type: x mandatory;" role="list" aria-label="Produtos em destaque">
+                        <!-- Case 1 -->
+                        <article class="flex-shrink-0 w-64 sm:w-72 lg:w-80 snap-center display-case group relative" style="animation-delay: 0ms;">
+                            <div class="aspect-square relative overflow-hidden rounded-xl bg-muted">
+                                <div class="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-secondary/20"></div>
+                                <svg class="size-full text-muted-foreground/30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                                    <circle cx="32" cy="28" r="14" stroke="currentColor" stroke-width="1.5" />
+                                    <path d="M18 50c0-12 10-22 22-22s22 10 22 22" stroke="currentColor" stroke-width="1.5" fill="none" />
+                                </svg>
+                            </div>
+                            <div class="p-4">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="badge-ticket badge-new">Novo</span>
+                                    <span class="badge-ticket badge-popular">Favorito</span>
+                                </div>
+                                <h3 class="font-display italic font-semibold text-foreground line-clamp-1">Coelhinha Pastel</h3>
+                                <p class="text-sm text-muted-foreground line-clamp-2 mt-1">Pintada à mão, olhos de vidro, laço de cetim</p>
+                                <div class="flex items-center justify-between mt-4">
+                                    <span class="font-display italic text-xl font-semibold text-primary">R$ 189,00</span>
+                                    <button
+                                        type="button"
+                                        class="btn-primary btn-sm cursor-claw"
+                                        aria-label="Adicionar Coelhinha Pastel ao carrinho"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                            <path d="M12 5v14M5 12h14" />
+                                        </svg>
+                                        Quero este
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Neon border glow on hover -->
+                            <div class="pointer-events-none absolute inset-0 rounded-xl border-2 border-transparent transition-all duration-300 group-hover:border-primary/50 group-hover:shadow-[var(--shadow-neon-pink)]"></div>
+                        </article>
+
+                        <!-- Case 2 -->
+                        <article class="flex-shrink-0 w-64 sm:w-72 lg:w-80 snap-center display-case group relative" style="animation-delay: 200ms;">
+                            <div class="aspect-square relative overflow-hidden rounded-xl bg-muted">
+                                <div class="absolute inset-0 bg-gradient-to-br from-secondary/20 via-transparent to-accent/20"></div>
+                                <svg class="size-full text-muted-foreground/30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                                    <rect x="14" y="18" width="36" height="30" rx="4" stroke="currentColor" stroke-width="1.5" />
+                                    <circle cx="22" cy="28" r="3" fill="currentColor" />
+                                    <circle cx="42" cy="28" r="3" fill="currentColor" />
+                                    <path d="M20 40h24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                            <div class="p-4">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="badge-ticket badge-limited">Ed. Limitada</span>
+                                </div>
+                                <h3 class="font-display italic font-semibold text-foreground line-clamp-1">Chaveiro Nuvem</h3>
+                                <p class="text-sm text-muted-foreground line-clamp-2 mt-1">Resina translúcida, glitter interno, mosquetão rosa</p>
+                                <div class="flex items-center justify-between mt-4">
+                                    <span class="font-display italic text-xl font-semibold text-primary">R$ 42,00</span>
+                                    <button
+                                        type="button"
+                                        class="btn-primary btn-sm cursor-claw"
+                                        aria-label="Adicionar Chaveiro Nuvem ao carrinho"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                            <path d="M12 5v14M5 12h14" />
+                                        </svg>
+                                        Quero este
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="pointer-events-none absolute inset-0 rounded-xl border-2 border-transparent transition-all duration-300 group-hover:border-secondary/50 group-hover:shadow-[var(--shadow-neon-lavender)]"></div>
+                        </article>
+
+                        <!-- Case 3 -->
+                        <article class="flex-shrink-0 w-64 sm:w-72 lg:w-80 snap-center display-case group relative" style="animation-delay: 400ms;">
+                            <div class="aspect-square relative overflow-hidden rounded-xl bg-muted">
+                                <div class="absolute inset-0 bg-gradient-to-br from-accent/20 via-transparent to-primary/20"></div>
+                                <svg class="size-full text-muted-foreground/30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                                    <ellipse cx="32" cy="38" rx="18" ry="14" stroke="currentColor" stroke-width="1.5" />
+                                    <ellipse cx="32" cy="22" rx="10" ry="8" stroke="currentColor" stroke-width="1.5" />
+                                    <circle cx="28" cy="20" r="2" fill="currentColor" />
+                                    <circle cx="36" cy="20" r="2" fill="currentColor" />
+                                    <path d="M28 26Q32 28 36 26" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                            <div class="p-4">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="badge-ticket badge-new">Novo</span>
+                                    <span class="badge-ticket badge-popular">Bestseller</span>
+                                </div>
+                                <h3 class="font-display italic font-semibold text-foreground line-clamp-1">Plush Ursinho</h3>
+                                <p class="text-sm text-muted-foreground line-clamp-2 mt-1">Algodão orgânico, enchimento hipoalergênico, 25cm</p>
+                                <div class="flex items-center justify-between mt-4">
+                                    <span class="font-display italic text-xl font-semibold text-primary">R$ 156,00</span>
+                                    <button
+                                        type="button"
+                                        class="btn-primary btn-sm cursor-claw"
+                                        aria-label="Adicionar Plush Ursinho ao carrinho"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                            <path d="M12 5v14M5 12h14" />
+                                        </svg>
+                                        Quero este
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="pointer-events-none absolute inset-0 rounded-xl border-2 border-transparent transition-all duration-300 group-hover:border-accent/50 group-hover:shadow-[var(--shadow-neon-mint)]"></div>
+                        </article>
+                    </div>
+
+                    <!-- Conveyor hint -->
+                    <p class="text-center text-xs text-muted-foreground/70 mt-4 font-mono tracking-wide">← role para ver mais prêmios →</p>
                 </div>
             </div>
         </section>
 
-        <!-- Filtros ---------------------------------------------------->
-        <div class="mx-auto max-w-7xl px-4 pt-8" x-data="{ query: '' }">
-            <div class="mb-6 flex flex-wrap items-center gap-3">
-                <div class="relative w-full max-w-xs">
-                    <span
-                        class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            width="16"
-                            height="16"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <circle cx="11" cy="11" r="8" />
-                            <path d="m21 21-4.3-4.3" />
-                        </svg>
+        <!-- ===== FILTERS & SEARCH BAR ===== -->
+        <div class="mx-auto max-w-7xl px-4 pt-8 pb-6" role="search" aria-label="Filtros e busca">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-6">
+                <!-- Search Input - Prize Entry Keypad -->
+                <div class="relative w-full max-w-md flex-1">
+                    <label for="search-input" class="sr-only">Buscar colecionáveis</label>
+                    <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
                     </span>
                     <z-input
-                        id="products-search"
-                        placeholder="procurar algo bonitinho..."
-                        x-model="query"
-                        class="pl-9 rounded-full"
+                        id="search-input"
+                        placeholder="digite o nome do seu prêmio..."
+                        x-model="searchQuery"
+                        class="input-arcade pl-12 rounded-xl"
+                        aria-label="Buscar colecionáveis"
                     ></z-input>
                 </div>
 
-                <z-select placeholder="todas as categorias" class="w-56">
-                    <option value="figuras">figuras</option>
-                    <option value="chaveiros">chaveiros</option>
-                    <option value="plush">plush</option>
-                    <option value="adesivos">adesivos</option>
+                <!-- Category Filter -->
+                <z-select placeholder="todas as categorias" class="w-48 sm:w-56 input-arcade" aria-label="Filtrar por categoria">
+                    <option value="">Todas as máquinas</option>
+                    <option value="figuras">Figuras artesanais</option>
+                    <option value="chaveiros">Chaveiros fofos</option>
+                    <option value="plush">Plush & bonecos</option>
+                    <option value="adesivos">Adesivos & stationery</option>
                 </z-select>
 
-                <z-dropdown trigger="ordenar por">
+                <!-- Sort Dropdown -->
+                <z-dropdown trigger="ordenar por" class="input-arcade" aria-label="Ordenar resultados">
                     <z-dropdown-label>ordenação</z-dropdown-label>
-                    <z-dropdown-item>mais amados</z-dropdown-item>
-                    <z-dropdown-item>menor preço</z-dropdown-item>
-                    <z-dropdown-item>maior preço</z-dropdown-item>
+                    <z-dropdown-item data-sort="popular">Mais amados 💕</z-dropdown-item>
+                    <z-dropdown-item data-sort="price-asc">Menor preço 💰</z-dropdown-item>
+                    <z-dropdown-item data-sort="price-desc">Maior preço 💎</z-dropdown-item>
                     <z-dropdown-separator></z-dropdown-separator>
-                    <z-dropdown-item>recém-chegados</z-dropdown-item>
+                    <z-dropdown-item data-sort="newest">Recém-chegados ✨</z-dropdown-item>
                 </z-dropdown>
 
-                <z-button variant="ghost" size="sm">limpar filtros</z-button>
+                <!-- Clear Filters -->
+                <button type="button" class="btn-ghost btn-sm whitespace-nowrap" @click="searchQuery = ''">limpar filtros</button>
             </div>
 
-            <!-- Grid de produtos ------------------------------------->
-            <section
-                id="products-grid"
-                class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
-            >
-                <div class="col-span-full grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 pb-12">
-                    <template x-for="i in 4"><z-skeleton class="aspect-square rounded-2xl"></z-skeleton></template>
+            <!-- Mobile category tabs -->
+            <div class="md:hidden overflow-x-auto pb-2 -mx-4 px-4" role="tablist" aria-label="Categorias">
+                <div class="flex gap-2 min-w-max tabs-machine" style="background: transparent; padding: 0;">
+                    <button role="tab" aria-selected="true" class="tab-machine active whitespace-nowrap" data-tab="all">Todas</button>
+                    <button role="tab" aria-selected="false" class="tab-machine whitespace-nowrap" data-tab="figuras">Figuras</button>
+                    <button role="tab" aria-selected="false" class="tab-machine whitespace-nowrap" data-tab="chaveiros">Chaveiros</button>
+                    <button role="tab" aria-selected="false" class="tab-machine whitespace-nowrap" data-tab="plush">Plush</button>
+                    <button role="tab" aria-selected="false" class="tab-machine whitespace-nowrap" data-tab="adesivos">Adesivos</button>
                 </div>
-            </section>
-
-            <div class="mt-8 flex justify-center">
-                <z-pagination total="64" per-page="12" page="1"></z-pagination>
             </div>
-
-            <!-- Lançamentos ------------------------------------------>
-            <section class="pt-16">
-                <div class="mb-4 flex items-end justify-between">
-                    <div>
-                        <h2 class="title-serif text-2xl font-semibold">
-                            recém-chegados 💌
-                        </h2>
-                        <p class="text-sm text-muted-foreground">
-                            as peças mais fresquinhas da loja
-                        </p>
-                    </div>
-                    <z-button variant="link" size="sm">ver todos →</z-button>
-                </div>
-                <div class="grid gap-6 md:grid-cols-2">
-                    <z-card>
-                        <z-card-header>
-                            <z-card-title>por que colecionar com a gente?</z-card-title>
-                            <z-card-description
-                                >um abraço em cada envio</z-card-description
-                            >
-                        </z-card-header>
-                        <z-card-content class="flex flex-col gap-4">
-                            <div class="flex items-start gap-3">
-                                <div class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground">
-                                    ✿
-                                </div>
-                                <div>
-                                    <p class="font-medium">compromisso com o artesanal</p>
-                                    <p class="text-sm text-muted-foreground">
-                                        cada peça é pintada à mão com pinceladas
-                                        bem visíveis — nada de fábrica
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="flex items-start gap-3">
-                                <div class="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-                                    ♡
-                                </div>
-                                <div>
-                                    <p class="font-medium">embalagem-presencial</p>
-                                    <p class="text-sm text-muted-foreground">
-                                        caixinhas com laço, cartão de gratidão
-                                        e adesivo surpresa
-                                    </p>
-                                </div>
-                            </div>
-                            <z-tabs value="cuidado">
-                                <z-tab value="cuidado" label="cuidado">
-                                    <p class="text-sm text-muted-foreground">
-                                        lave à mão com água fria e amor.
-                                    </p>
-                                </z-tab>
-                                <z-tab value="trocas" label="trocas">
-                                    <p class="text-sm text-muted-foreground">
-                                        30 dias para trocas, sem estresse.
-                                    </p>
-                                </z-tab>
-                            </z-tabs>
-                        </z-card-content>
-                    </z-card>
-
-                    <z-card>
-                        <z-card-header>
-                            <z-card-title>monte sua lista de desejos</z-card-title>
-                            <z-card-description
-                                >deixe suas preferências salvas</z-card-description
-                            >
-                        </z-card-header>
-                        <z-card-content
-                            class="flex flex-col gap-4"
-                            x-data="{ name:'', email:'', soft:true, secret:false, theme:'rosa' }"
-                        >
-                            <div class="grid gap-2">
-                                <z-label for="nm">seu apelido mais bonito</z-label>
-                                <z-input id="nm" placeholder="anita" x-model="name"></z-input>
-                            </div>
-                            <div class="grid gap-2">
-                                <z-label for="em">e-mail</z-label>
-                                <z-input id="em" type="email" placeholder="anita@doceiro.art" x-model="email"></z-input>
-                            </div>
-                            <div class="grid gap-2">
-                                <z-label>cor favorita da coleção</z-label>
-                                <z-radio-group x-model="theme">
-                                    <z-radio value="rosa">rosa baby</z-radio>
-                                    <z-radio value="lilas">lilás</z-radio>
-                                    <z-radio value="verde">verde menta</z-radio>
-                                </z-radio-group>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <z-label>quero relembrar promoções</z-label>
-                                <z-switch x-model="soft"></z-switch>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <z-checkbox x-model="secret"></z-checkbox>
-                                <z-label>Manter escondido as likes exóticas</z-label>
-                            </div>
-                            <z-progress value="72"></z-progress>
-                            <z-button
-                                class="mt-2"
-                                @click="window.toast({ title:'lista salva!', description:'avise a gente quando quiser atualizar ✨', variant:'success' })"
-                                >salvar lista</z-button
-                            >
-                        </z-card-content>
-                    </z-card>
-                </div>
-            </section>
-
-            <!-- Seção vazio ------------------------------------------->
-            <section class="pt-16">
-                <z-empty-state
-                    icon="gift"
-                    title="também falta algo em seu coração?"
-                    description="abrir uma caixinha nova é quase uma terapia"
-                >
-                    <z-button variant="outline" size="sm">lembrar depois</z-button>
-                    <z-button size="sm">novidade mais bonita</z-button>
-                </z-empty-state>
-            </section>
-
-            <div class="h-24"></div>
         </div>
 
-        <!-- Carrinho (sheet lateral) ----------------------------------->
-        <z-sheet id="carrinho" side="right">
-            <div class="flex items-center justify-between">
-                <h2 class="font-medium">seu carrinho</h2>
-                <z-badge variant="secondary">
-                    <span x-text="$store.cart.count"></span> itens
-                </z-badge>
-            </div>
+        <!-- ===== PRODUCT GRID: ARCADE DISPLAY CASES ===== -->
+        <main class="mx-auto max-w-7xl px-4 pb-16" role="main">
+            <section aria-labelledby="products-heading" class="mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 id="products-heading" class="font-display italic text-2xl sm:text-3xl font-semibold">vitrine de prêmios</h2>
+                        <p class="text-sm text-muted-foreground mt-1">escolha sua máquina e capture seu favorito</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <span x-show="filteredProducts.length" x-text="filteredProducts.length + ' prêmios disponíveis'"></span>
+                        <template x-if="!filteredProducts.length">
+                            <span>nenhum prêmio encontrado</span>
+                        </template>
+                    </div>
+                </div>
 
-            <template x-if="$store.cart.items.length === 0">
-                <z-empty-state
-                    icon="shopping-cart"
-                    title="carrinho vazio"
-                    description="uma caixinha cheia de amor é só o começo ✨"
+                <!-- Product Grid -->
+                <div
+                    id="products-grid"
+                    class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4"
+                    role="list"
+                    aria-label="Colecionáveis disponíveis"
                 >
-                    <z-button variant="outline" size="sm"
-                        >escolher algo</z-button
-                    >
-                </z-empty-state>
-            </template>
+                    <!-- Loading skeletons -->
+                    <template x-for="i in 8">
+                        <article class="skeleton-case aspect-[3/4] snap-center" role="listitem" aria-hidden="true"></article>
+                    </template>
+                </div>
 
-            <div class="flex flex-col gap-3">
-                <template x-for="item in $store.cart.items" :key="item.id">
-                    <div class="flex items-center gap-3 border-b pb-3">
-                        <img
-                            :src="item.image"
-                            :alt="item.name"
-                            class="size-14 rounded-2xl object-cover ring-1 ring-border"
-                        />
-                        <div class="flex-1 min-w-0">
-                            <p class="line-clamp-1 text-sm font-medium" x-text="item.name"></p>
-                            <p class="text-xs text-muted-foreground">1x</p>
-                        </div>
-                        <z-quantity-input
-                            :value="item.quantity"
-                            @change="$store.cart.setQuantity(item.id, $event.detail.value)"
-                        ></z-quantity-input>
-                        <button
-                            type="button"
-                            class="text-muted-foreground transition-colors hover:text-destructive"
-                            @click="$store.cart.remove(item.id)"
-                            aria-label="Remover"
-                        >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            >
-                                <path d="M3 6h18" />
-                                <path
-                                    d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"
-                                />
-                                <path
-                                    d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
-                                />
-                            </svg>
+                <!-- Pagination - Ticket Strip -->
+                <div class="mt-10 flex justify-center">
+                    <nav class="pagination-strip" aria-label="Paginação" role="navigation">
+                        <button class="pagination-btn" aria-label="Página anterior" aria-disabled="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
                         </button>
+                        <template x-for="page in [1,2,3,4,5]">
+                            <button class="pagination-btn" :class="{ active: page === 1 }" :aria-label="'Página ' + page" x-text="page"></button>
+                        </template>
+                        <span class="pagination-btn text-muted-foreground px-2" aria-hidden="true">...</span>
+                        <button class="pagination-btn" :aria-label="'Página 12'" x-text="12"></button>
+                        <button class="pagination-btn" aria-label="Próxima página">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+                        </button>
+                    </nav>
+                </div>
+            </section>
+
+            <!-- ===== WISHLIST SECTION: PRIZE REGISTRY ===== -->
+            <section class="pt-8" aria-labelledby="wishlist-heading">
+                <div class="mb-8 flex items-end justify-between">
+                    <div>
+                        <h2 id="wishlist-heading" class="font-display italic text-2xl sm:text-3xl font-semibold">registro de prêmios 💌</h2>
+                        <p class="text-sm text-muted-foreground">salve seus favoritos e avisamos quando chegarem</p>
+                    </div>
+                    <button type="button" class="btn-link text-sm">ver todos os registros →</button>
+                </div>
+
+                <div class="grid gap-6 md:grid-cols-2">
+                    <!-- Why Collect Card -->
+                    <article class="card-case glass-panel animate-prize-pop">
+                        <header class="card-case-header">
+                            <h3 class="card-case-title text-lg">por que colecionar com a gente?</h3>
+                            <p class="card-case-desc">um abraço em cada envio</p>
+                        </header>
+                        <div class="card-case-content space-y-5">
+                            <div class="flex items-start gap-4">
+                                <div class="shrink-0 size-11 rounded-xl flex items-center justify-center bg-primary/10 text-primary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-foreground">compromisso com o artesanal</p>
+                                    <p class="text-sm text-muted-foreground mt-0.5">cada peça é pintada à mão com pinceladas bem visíveis — nada de fábrica, cada uma é única</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="shrink-0 size-11 rounded-xl flex items-center justify-center bg-secondary/10 text-secondary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-foreground">embalagem-presente sempre</p>
+                                    <p class="text-sm text-muted-foreground mt-0.5">caixinhas com laço de cetim, cartão de gratidão escrito à mão e adesivo surpresa exclusivo</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="shrink-0 size-11 rounded-xl flex items-center justify-center bg-accent/10 text-accent">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12V7H5" /><path d="M16 7l-4-4-4 4" /><path d="M12 7v10" /></svg>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-foreground">frete grátis acima de R$ 199</p>
+                                    <p class="text-sm text-muted-foreground mt-0.5">embalagem protetora e bonita, entrega com carinho e rastreamento</p>
+                                </div>
+                            </div>
+
+                            <!-- Care accordion -->
+                            <details class="accordion-case group" open>
+                                <summary class="accordion-trigger cursor-pointer list-none">
+                                    <span class="flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="text-primary"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
+                                        cuidados com seu prêmio
+                                    </span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                                </summary>
+                                <div class="accordion-content space-y-2 text-sm">
+                                    <p class="flex items-center gap-2"><span class="text-primary">✦</span> lave à mão com água fria e sabão neutro</p>
+                                    <p class="flex items-center gap-2"><span class="text-primary">✦</span> seque à sombra, nunca na secadora</p>
+                                    <p class="flex items-center gap-2"><span class="text-primary">✦</span> evite atrito forte — pinceladas são delicadas</p>
+                                    <p class="flex items-center gap-2"><span class="text-primary">✦</span> guarde com carinho, longe de umidade</p>
+                                </div>
+                            </details>
+                        </div>
+                        <footer class="card-case-footer">
+                            <button type="button" class="btn-outline btn-sm flex-1">saiba mais sobre nós</button>
+                        </footer>
+                    </article>
+
+                    <!-- Wishlist Form Card -->
+                    <article class="card-case glass-panel animate-prize-pop" style="animation-delay: 100ms;">
+                        <header class="card-case-header">
+                            <h3 class="card-case-title text-lg">monte sua lista de desejos</h3>
+                            <p class="card-case-desc">deixe suas preferências salvas e ganhe avisos exclusivos</p>
+                        </header>
+                        <div class="card-case-content space-y-5" x-data="{ name: '', email: '', favoriteColor: 'rosa', wantsPromo: true, keepSecret: false }">
+                            <div class="space-y-2">
+                                <label for="wish-name" class="text-sm font-medium text-foreground">seu apelido mais bonito</label>
+                                <z-input id="wish-name" placeholder="anita" x-model="name" class="input-arcade" aria-label="Seu apelido"></z-input>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="wish-email" class="text-sm font-medium text-foreground">e-mail para avisos</label>
+                                <z-input id="wish-email" type="email" placeholder="anita@doceiro.art" x-model="email" class="input-arcade" aria-label="Seu e-mail"></z-input>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-medium text-foreground">cor favorita da coleção</label>
+                                <div class="flex gap-3" role="radiogroup" aria-label="Cor favorita">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="favColor" value="rosa" x-model="favoriteColor" class="control-claw control-claw[type='radio']" aria-label="Rosa baby" />
+                                        <span class="text-sm">🌸 rosa baby</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="favColor" value="lilas" x-model="favoriteColor" class="control-claw control-claw[type='radio']" aria-label="Lilás" />
+                                        <span class="text-sm">💜 lilás</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="favColor" value="menta" x-model="favoriteColor" class="control-claw control-claw[type='radio']" aria-label="Verde menta" />
+                                        <span class="text-sm">💚 verde menta</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label class="flex items-center gap-3 cursor-pointer">
+                                    <input type="checkbox" x-model="wantsPromo" class="control-claw" aria-label="Receber promoções" />
+                                    <span class="text-sm text-foreground">quero receber promoções exclusivas</span>
+                                </label>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" x-model="keepSecret" class="control-claw" aria-label="Manter lista secreta" />
+                                    <span class="text-sm text-foreground">manter minha lista secreta 🤫</span>
+                                </label>
+                            </div>
+
+                            <!-- Progress -->
+                            <div class="space-y-2 pt-2 border-t border-border/50">
+                                <div class="flex items-center justify-between text-xs text-muted-foreground">
+                                    <span>completude do registro</span>
+                                    <span x-text="Math.round((name && email ? 72 : (name || email ? 36 : 0))) + '%'"></span>
+                                </div>
+                                <div class="progress-ticket" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="Completude do registro">
+                                    <div style="width: 72%"></div>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="btn-primary btn-lg w-full cursor-claw"
+                                @click="window.toast({ title:'registro salvo! 🎫', description:'avisamos quando seus prêmios favoritos chegarem ✨', variant:'success' })"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="mr-1">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                                    <path d="M17 21v-7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7" />
+                                    <path d="M7 9v4" />
+                                    <path d="M13 9v4" />
+                                </svg>
+                                salvar meu registro
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ===== EMPTY STATE: EMPTY MACHINE ===== -->
+            <section class="pt-12" aria-labelledby="empty-heading">
+                <div class="empty-machine animate-prize-pop" role="status" aria-live="polite">
+                    <div class="empty-machine-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="8" y="16" width="48" height="36" rx="6" stroke="currentColor" />
+                            <circle cx="32" cy="28" r="8" stroke="currentColor" />
+                            <path d="M32 36v12" stroke="currentColor" stroke-linecap="round" />
+                            <circle cx="32" cy="52" r="3" fill="currentColor" />
+                            <path d="M16 44h32" stroke="currentColor" stroke-dasharray="4 4" />
+                        </svg>
+                    </div>
+                    <h3 id="empty-heading" class="empty-machine-title">máquina vazia por enquanto</h3>
+                    <p class="empty-machine-desc">novos prêmios chegam toda semana — cadastre-se acima e seja o primeiro a saber! ✨</p>
+                    <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+                        <button type="button" class="btn-outline btn-sm">me avisar depois</button>
+                        <button type="button" class="btn-primary btn-sm cursor-claw">ver novidades mais bonitas</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ===== CART SHEET: PRIZE CHUTE ===== -->
+        <z-sheet id="cart-sheet" side="right" class="sheet-chute w-full sm:w-96 lg:w-[420px]" role="dialog" aria-label="Seu carrinho de prêmios" x-ref="cartSheet">
+            <div class="flex flex-col h-full">
+                <!-- Header -->
+                <div class="flex items-center justify-between border-b border-border/50 pb-4 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="size-10 rounded-xl flex items-center justify-center bg-primary/10 text-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M21 12V7H5" />
+                                <path d="M16 7l-4-4-4 4" />
+                                <path d="M12 7v10" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="font-display italic font-semibold text-lg">seus prêmios capturados</h2>
+                            <p class="text-xs text-muted-foreground"><span x-text="$store.cart.count"></span> item(s) na chuteira</p>
+                        </div>
+                    </div>
+                    <button type="button" @click="$refs.cartSheet.hide()" class="size-9 rounded-xl glass-panel border border-border/50 text-muted-foreground hover:text-primary transition-colors" aria-label="Fechar carrinho">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <template x-if="$store.cart.items.length === 0">
+                    <div class="flex-1 flex flex-col items-center justify-center gap-4 p-8 text-center empty-machine">
+                        <div class="empty-machine-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="32" cy="24" r="14" stroke="currentColor" />
+                                <path d="M18 48h28" stroke="currentColor" stroke-linecap="round" />
+                                <path d="M32 38v10" stroke="currentColor" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <h3 class="empty-machine-title">chuteira vazia</h3>
+                        <p class="empty-machine-desc">capture seus primeiros prêmios e veja eles aparecerem aqui 🎁</p>
+                        <button type="button" class="btn-primary btn-sm cursor-claw" @click="$refs.cartSheet.hide()">explorar máquinas</button>
                     </div>
                 </template>
-            </div>
 
-            <div class="mt-auto space-y-3 border-t pt-4">
-                <div class="flex items-center justify-between text-sm text-muted-foreground">
-                    <span>subtotal</span>
-                    <span x-text="new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format($store.cart.subtotal)"></span>
+                <!-- Cart Items -->
+                <div class="flex-1 overflow-y-auto pr-2" x-show="$store.cart.items.length > 0">
+                    <template x-for="item in $store.cart.items" :key="item.id">
+                        <article class="flex items-start gap-3 border-b border-border/50 pb-4 mb-4 last:border-0 last:pb-0 last:mb-0 animate-prize-pop" style="animation-delay: calc(100ms * $index);">
+                            <div class="shrink-0 relative">
+                                <img
+                                    :src="item.image"
+                                    :alt="item.name"
+                                    class="size-16 rounded-xl object-cover ring-2 ring-border"
+                                    loading="lazy"
+                                />
+                                <span class="absolute -top-1 -right-1 size-5 flex items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground" x-text="item.quantity"></span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-medium text-foreground line-clamp-1" x-text="item.name"></h4>
+                                <p class="text-xs text-muted-foreground mt-0.5">prêmio capturado</p>
+                                <div class="mt-2 flex items-center gap-2">
+                                    <span class="font-display italic text-sm font-semibold text-primary" x-text="new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(item.price)"></span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="quantity-claw" role="group" :aria-label="'Quantidade de ' + item.name">
+                                    <button type="button" class="quantity-btn" @click="$store.cart.setQuantity(item.id, item.quantity - 1)" :disabled="item.quantity <= 1" :aria-label="'Diminuir quantidade de ' + item.name" aria-expanded="false">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14" /></svg>
+                                    </button>
+                                    <span class="quantity-value" x-text="item.quantity" aria-live="polite"></span>
+                                    <button type="button" class="quantity-btn" @click="$store.cart.setQuantity(item.id, item.quantity + 1)" :aria-label="'Aumentar quantidade de ' + item.name">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                                    </button>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="text-muted-foreground hover:text-destructive transition-colors p-1 rounded-lg hover:bg-destructive/10"
+                                    @click="$store.cart.remove(item.id)"
+                                    :aria-label="'Remover ' + item.name + ' do carrinho'"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                                </button>
+                            </div>
+                        </article>
+                    </template>
                 </div>
-                <z-button
-                    class="w-full"
-                    @click="window.toast({ title:'pedido criado!', description:'sua caixinha será embalada com muito carinho ✨', variant:'success'})"
-                >
-                    finalizar compra
-                </z-button>
+
+                <!-- Footer: Subtotal & Checkout -->
+                <div class="border-t border-border/50 pt-4 mt-auto animate-ticket-print" x-show="$store.cart.items.length > 0">
+                    <div class="flex items-center justify-between text-sm text-muted-foreground mb-4">
+                        <span>subtotal dos prêmios</span>
+                        <span class="font-display italic text-lg font-semibold text-foreground" x-text="new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format($store.cart.subtotal)"></span>
+                    </div>
+                    <div class="space-y-2 text-xs text-muted-foreground mb-4">
+                        <div class="flex justify-between"><span>frete</span><span x-text="$store.cart.subtotal >= 199 ? 'Grátis 🎉' : 'Calculado no checkout'"></span></div>
+                        <div class="flex justify-between"><span>embalagem presente</span><span class="text-primary">Inclusa 🎀</span></div>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn-primary btn-lg w-full cursor-claw"
+                        @click="window.toast({ title:'pedido criado! 🎫', description:'sua caixinha será embalada com muito carinho e enviada com amor ✨', variant:'success' }); $refs.cartSheet.hide()"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="mr-1">
+                            <path d="M21 12V7H5" />
+                            <path d="M16 7l-4-4-4 4" />
+                            <path d="M12 7v10" />
+                        </svg>
+                        finalizar pedido na chuteira
+                    </button>
+                    <p class="text-center text-xs text-muted-foreground mt-3">redirecionamos para pagamento seguro 🔒</p>
+                </div>
             </div>
         </z-sheet>
 
-        <z-toaster></z-toaster>
+        <!-- Toast Container -->
+        <z-toaster class="toast-chute"></z-toaster>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="border-t border-border/40 bg-background/80 backdrop-blur-2xl mt-auto" role="contentinfo">
+            <div class="mx-auto max-w-7xl px-4 py-10 lg:py-16">
+                <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+                    <!-- Brand -->
+                    <div class="lg:col-span-1">
+                        <a href="/" class="flex items-center gap-2 mb-4" aria-label="Doceiro - Início">
+                            <span class="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[var(--shadow-claw)]">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7C10.5 4.5 8 3 5.5 3 3 3 1.5 5 1.5 7.5c0 3 3.5 4 6 4.5L12 7ZM12 7c1.5-2.5 4-4 6.5-4C21 3 22.5 5 22.5 7.5c0 3-3.5 4-6 4.5L12 7Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                            </span>
+                            <span class="font-display italic text-xl font-semibold">Doceiro</span>
+                        </a>
+                        <p class="text-sm text-muted-foreground max-w-xs">colecionáveis artesanais feitos com amor. cada peça única, cada envio um abraço. 💕</p>
+                        <div class="flex items-center gap-3 mt-4">
+                            <a href="#" class="size-9 rounded-xl glass-panel border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors" aria-label="Instagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.51" /></svg></a>
+                            <a href="#" class="size-9 rounded-xl glass-panel border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors" aria-label="TikTok"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 8.34V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V14" /><path d="M18 12a3 3 0 0 1-3 3" /><path d="M12 6v6" /></svg></a>
+                            <a href="#" class="size-9 rounded-xl glass-panel border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors" aria-label="Twitter"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" /></svg></a>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <nav aria-label="Navegação">
+                        <h4 class="font-medium text-foreground mb-3">explorar</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Todas as máquinas</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Figuras artesanais</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Chaveiros fofos</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Plush & bonecos</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Adesivos & stationery</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Novidades da semana</a></li>
+                        </ul>
+                    </nav>
+
+                    <!-- Support -->
+                    <nav aria-label="Suporte">
+                        <h4 class="font-medium text-foreground mb-3">ajuda & suporte</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Como comprar</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Frete & entrega</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Trocas & devoluções</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Cuidados com as peças</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Fale conosco</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Perguntas frequentes</a></li>
+                        </ul>
+                    </nav>
+
+                    <!-- Newsletter -->
+                    <div>
+                        <h4 class="font-medium text-foreground mb-3">receba novidades 💌</h4>
+                        <p class="text-sm text-muted-foreground mb-4">entre na lista VIP: avisos de restock, pré-vendas exclusivas e surpresas.</p>
+                        <form class="flex flex-col gap-2" @submit.prevent="window.toast({ title:'inscrito! ✨', description:'obrigada por juntar-se a nós 💕', variant:'success' })">
+                            <label for="newsletter-email" class="sr-only">Seu e-mail</label>
+                            <z-input id="newsletter-email" type="email" placeholder="seu e-mail" class="input-arcade" aria-label="Seu e-mail para newsletter"></z-input>
+                            <button type="submit" class="btn-primary btn-sm w-full cursor-claw">quero receber</button>
+                        </form>
+                        <p class="text-xs text-muted-foreground/70 mt-2">respeitamos sua privacidade. sem spam, só amor.</p>
+                    </div>
+                </div>
+
+                <!-- Bottom Bar -->
+                <div class="mt-10 pt-8 border-t border-border/30 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <p class="text-xs text-muted-foreground/70">© 2024 Doceiro. Feito à mão com 💕 no Brasil.</p>
+                    <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground/70">
+                        <a href="#" class="hover:text-primary transition-colors">Política de privacidade</a>
+                        <span aria-hidden="true">·</span>
+                        <a href="#" class="hover:textprimary transition-colors">Termos de uso</a>
+                        <span aria-hidden="true">·</span>
+                        <a href="#" class="hover:text-primary transition-colors">Acessibilidade</a>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-muted-foreground/70 font-mono">
+                        <span class="px-2 py-0.5 rounded bg-primary/10 text-primary">ARCADE MODE</span>
+                        <span>v1.0.0-coquette</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
     </body>
 </html>

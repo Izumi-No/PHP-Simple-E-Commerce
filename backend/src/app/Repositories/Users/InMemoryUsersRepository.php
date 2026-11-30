@@ -11,6 +11,10 @@ final class InMemoryUsersRepository implements IUsersRepository
 
     public function save(User $data): User
     {
+        // Set created_at if not already set (simulating database default)
+        if ($data->created_at === null) {
+            $data->created_at = date('Y-m-d H:i:s');
+        }
         $this->users[$data->id] = $data;
         return $data;
     }

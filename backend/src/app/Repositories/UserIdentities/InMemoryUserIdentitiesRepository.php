@@ -41,6 +41,12 @@ final class InMemoryUserIdentitiesRepository implements IUserIdentitiesRepositor
         return null;
     }
 
+    /** @return array<UserIdentity> */
+    public function findAll(): array
+    {
+        return array_values($this->identities);
+    }
+
     public function delete(string $id): void
     {
         unset($this->identities[$id]);

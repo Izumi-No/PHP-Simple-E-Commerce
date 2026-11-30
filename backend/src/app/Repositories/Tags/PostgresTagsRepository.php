@@ -25,7 +25,7 @@ final class PostgresTagsRepository implements ITagsRepository
             if ($row === false) {
                 throw new RuntimeException('Tag was not returned after creation.');
             }
-            return Tag::fromArray($row);
+            return $this->rowToTag($row);
         } catch (PDOException $e) {
             throw new RuntimeException('Failed to create tag: ' . $e->getMessage(), previous: $e);
         }

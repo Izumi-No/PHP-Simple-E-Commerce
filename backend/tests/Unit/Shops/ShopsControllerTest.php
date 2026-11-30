@@ -111,6 +111,19 @@ final class ShopsControllerTest extends TestCase
         $this->assertCount(2, $response->body['data']);
     }
 
+    public function testGetAllShopsIsPublic(): void
+    {
+        $this->controller->create($this->post('/shops', ['name' => 'Public Shop']));
+        unset($_COOKIE[SessionResolver::COOKIE_NAME]);
+
+        $request = new Request(method: 'GET', uri: '/shops');
+        $response = $this->controller->getAll($request);
+
+        $this->assertSame(200, $response->status);
+        $this->assertCount(1, $response->body['data']);
+        $this->assertSame('Public Shop', $response->body['data'][0]['name']);
+    }
+
     // ── Tag creation ──
 
     public function testCreateTagInShop(): void

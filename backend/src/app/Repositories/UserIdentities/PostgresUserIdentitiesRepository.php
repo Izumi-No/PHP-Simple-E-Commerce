@@ -84,6 +84,14 @@ final class PostgresUserIdentitiesRepository implements IUserIdentitiesRepositor
         return UserIdentity::fromArray($row);
     }
 
+    /** @return array<UserIdentity> */
+    public function findAll(): array
+    {
+        $stmt = $this->pdo->query('SELECT * FROM user_identities WHERE deleted_at IS NULL');
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(fn(array $row): UserIdentity => UserIdentity::fromArray($row), $rows);
+    }
+
     public function delete(string $id): void
     {
         $stmt = $this->pdo->prepare(

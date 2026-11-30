@@ -12,6 +12,7 @@ use Izumi\Backend\app\Models\Auth\TempUser;
 use Izumi\Backend\app\Models\Auth\User;
 use Izumi\Backend\app\Models\Auth\UserIdentity;
 use Izumi\Backend\app\Repositories\Sessions\ISessionsRepository;
+use Izumi\Backend\app\Repositories\Shops\IShopsRepository;
 use Izumi\Backend\app\Repositories\TempUsers\ITempUsersRepository;
 use Izumi\Backend\app\Repositories\UserIdentities\IUserIdentitiesRepository;
 use Izumi\Backend\app\Repositories\Users\IUsersRepository;
@@ -35,6 +36,7 @@ final class AuthController extends Controller
         private readonly IUserIdentitiesRepository $identities,
         private readonly ISessionsRepository $sessions,
         private readonly ITempUsersRepository $tempUsers,
+        private readonly IShopsRepository $shops,
         private readonly SessionResolver $resolver,
     ) {}
 
@@ -151,7 +153,8 @@ final class AuthController extends Controller
             return $this->response(['errors' => self::mapErrors($user)], 422);
         }
 
-        $this->users->save($user);
+        // Save user first to get database-generated UUID
+        $user = $this->users->save($user);
 
         $identity = UserIdentity::create([
             'user' => $user->id,
@@ -246,7 +249,12 @@ final class AuthController extends Controller
             return $this->response(['error' => 'Not authenticated'], 401);
         }
 
-        return $this->response(['data' => $user->toArray()]);
+        $shop = $this->shops->findByOwner($user->id);
+
+        $data = $user->toArray();
+        $data['shop_id'] = $shop?->id ?? null;
+
+        return $this->response(['data' => $data]);
     }
 
     private function createSession(string $userId): Session
@@ -259,9 +267,7 @@ final class AuthController extends Controller
             'created_at' => date('Y-m-d H:i:s'),
         ]);
 
-        $this->sessions->save($session);
-
-        return $session;
+        return $this->sessions->save($session);
     }
 
     private function generateNickname(string $email): string

@@ -15,5 +15,8 @@ interface IUserIdentitiesRepository
 
     public function findByEmail(string $email): ?UserIdentity;
 
+    /** @return array<UserIdentity> */
+    public function findAll(): array;
+
     public function delete(string $id): void;
 }

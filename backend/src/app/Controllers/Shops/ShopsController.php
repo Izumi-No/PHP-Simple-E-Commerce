@@ -4,6 +4,7 @@ namespace Izumi\Backend\app\Controllers\Shops;
 
 use Izumi\Backend\app\DTOs\Shop\ShopCreateDTO;
 use Izumi\Backend\app\DTOs\Shop\ShopResponseDTO;
+use Izumi\Backend\app\DTOs\Shop\ShopUpdateDTO;
 use Izumi\Backend\app\DTOs\Tag\TagCreateDTO;
 use Izumi\Backend\app\DTOs\Tag\TagResponseDTO;
 use Izumi\Backend\app\Models\Shop\Shop;
@@ -28,15 +29,10 @@ final class ShopsController extends Controller
         private readonly SessionResolver $resolver,
     ) {}
 
-    #[ApiOperation(summary: 'List all shops', tags: ['shops'])]
+    #[ApiOperation(summary: 'List all shops (public)', tags: ['shops'])]
     #[ApiResponse(status: 200, description: 'List of shops', dto: ShopResponseDTO::class)]
     public function getAll(Request $request): Response
     {
-        $user = $this->resolveUser($request);
-        if ($user === null) {
-            return $this->response(['error' => 'Not authenticated'], 401);
-        }
-
         $shops = $this->shops->findAll();
 
         return $this->response([
@@ -202,6 +198,143 @@ final class ShopsController extends Controller
         $this->tags->delete($tagId);
 
         return $this->response(['message' => 'Tag deleted successfully']);
+    }
+
+    #[ApiOperation(summary: 'Get a shop by ID (public)', tags: ['shops'])]
+    #[ApiResponse(status: 200, description: 'Shop found', dto: ShopResponseDTO::class)]
+    #[ApiResponse(status: 400, description: 'Shop ID is required')]
+    #[ApiResponse(status: 404, description: 'Shop not found')]
+    public function getById(Request $request): Response
+    {
+        $shopId = $request->params['shopId'] ?? '';
+
+        if ($shopId === '') {
+            return $this->response(['error' => 'Shop ID is required'], 400);
+        }
+
+        $shop = $this->shops->findById($shopId);
+
+        if ($shop === null) {
+            return $this->response(['error' => 'Shop not found'], 404);
+        }
+
+        return $this->response(['data' => $shop->toArray()]);
+    }
+
+    #[ApiOperation(summary: 'Get the authenticated user\'s shop', tags: ['shops'])]
+    #[ApiResponse(status: 200, description: 'User\'s shop', dto: ShopResponseDTO::class)]
+    #[ApiResponse(status: 401, description: 'Not authenticated')]
+    #[ApiResponse(status: 404, description: 'User does not own a shop')]
+    public function getMyShop(Request $request): Response
+    {
+        $user = $this->resolveUser($request);
+        if ($user === null) {
+            return $this->response(['error' => 'Not authenticated'], 401);
+        }
+
+        $shop = $this->shops->findByOwner($user->id);
+        if ($shop === null) {
+            return $this->response(['error' => 'User does not own a shop'], 404);
+        }
+
+        return $this->response(['data' => $shop->toArray()]);
+    }
+
+    #[ApiOperation(summary: 'Update a shop (owner only)', request: ShopUpdateDTO::class, tags: ['shops'])]
+    #[ApiResponse(status: 200, description: 'Shop updated', dto: ShopResponseDTO::class)]
+    #[ApiResponse(status: 400, description: 'Invalid request body')]
+    #[ApiResponse(status: 401, description: 'Not authenticated')]
+    #[ApiResponse(status: 403, description: 'Not the shop owner')]
+    #[ApiResponse(status: 404, description: 'Shop not found')]
+    #[ApiResponse(status: 422, description: 'Validation error')]
+    public function update(Request $request): Response
+    {
+        $user = $this->resolveUser($request);
+        if ($user === null) {
+            return $this->response(['error' => 'Not authenticated'], 401);
+        }
+
+        $shopId = $request->params['shopId'] ?? '';
+        if ($shopId === '') {
+            return $this->response(['error' => 'Shop ID is required'], 400);
+        }
+
+        $shop = $this->shops->findById($shopId);
+        if ($shop === null) {
+            return $this->response(['error' => 'Shop not found'], 404);
+        }
+
+        if ($shop->owner !== $user->id) {
+            return $this->response(['error' => 'Only the shop owner can update the shop'], 403);
+        }
+
+        if ($request->body === '') {
+            return $this->response(['error' => 'Request body is empty'], 400);
+        }
+
+        try {
+            $result = $request->validate(ShopUpdateDTO::class);
+        } catch (JsonException) {
+            return $this->response(['error' => 'Invalid JSON format'], 400);
+        }
+
+        if ($result->isInvalid()) {
+            return $this->response(['errors' => self::mapValidationErrors($result->errors)], 422);
+        }
+
+        $dto = $result->value();
+
+        $updateData = [];
+        if ($dto->name !== null) $updateData['name'] = $dto->name;
+        if ($dto->banner !== null) $updateData['banner'] = $dto->banner;
+
+        if ($updateData === []) {
+            return $this->response(['error' => 'No fields to update'], 400);
+        }
+
+        $errors = $shop->update($updateData);
+        if ($errors !== []) {
+            return $this->response(['errors' => self::mapErrors($errors)], 422);
+        }
+
+        $this->shops->update($shopId, $updateData);
+
+        return $this->response([
+            'message' => 'Shop updated successfully',
+            'data' => $shop->toArray(),
+        ]);
+    }
+
+    #[ApiOperation(summary: 'Delete a shop (owner only)', tags: ['shops'])]
+    #[ApiResponse(status: 200, description: 'Shop deleted')]
+    #[ApiResponse(status: 400, description: 'Shop ID is required')]
+    #[ApiResponse(status: 401, description: 'Not authenticated')]
+    #[ApiResponse(status: 403, description: 'Not the shop owner')]
+    #[ApiResponse(status: 404, description: 'Shop not found')]
+    public function delete(Request $request): Response
+    {
+        $user = $this->resolveUser($request);
+        if ($user === null) {
+            return $this->response(['error' => 'Not authenticated'], 401);
+        }
+
+        $shopId = $request->params['shopId'] ?? '';
+        if ($shopId === '') {
+            return $this->response(['error' => 'Shop ID is required'], 400);
+        }
+
+        $shop = $this->shops->findById($shopId);
+        if ($shop === null) {
+            return $this->response(['error' => 'Shop not found'], 404);
+        }
+
+        if ($shop->owner !== $user->id) {
+            return $this->response(['error' => 'Only the shop owner can delete the shop'], 403);
+        }
+
+        $this->shops->delete($shopId);
+
+        return $this->response(['message' => 'Shop deleted successfully']);
     }
 
     private function resolveUser(Request $request): ?\Izumi\Backend\app\Models\Auth\User

@@ -13,6 +13,7 @@ final class User extends Model
         public string $name,
         public string $nickname,
         string $id = '',
+        public ?string $created_at = null,
     ) {
         parent::__construct($id);
     }
@@ -36,11 +37,11 @@ final class User extends Model
     }
 
     /**
-     * @param array{id: string, name: string, nickname: string} $data
+     * @param array{id: string, name: string, nickname: string, created_at?: ?string} $data
      */
     public static function fromArray(array $data): self
     {
-        return new self($data['name'], $data['nickname'], $data['id']);
+        return new self($data['name'], $data['nickname'], $data['id'], $data['created_at'] ?? null);
     }
 
     /**
@@ -64,7 +65,7 @@ final class User extends Model
     }
 
     /**
-     * @return array{ id: string, name: string, nickname: string }
+     * @return array{ id: string, name: string, nickname: string, created_at: ?string }
      */
     public function toArray(): array
     {
@@ -72,6 +73,7 @@ final class User extends Model
             'id' => $this->id,
             'name' => $this->name,
             'nickname' => $this->nickname,
+            'created_at' => $this->created_at,
         ];
     }
 

@@ -16,5 +16,8 @@ final readonly class AuthMeResponseDTO extends DTO
 
         #[ApiProperty(description: 'User nickname', example: 'izumi')]
         public string $nickname,
+
+        #[ApiProperty(description: 'Owned shop ID, when available')]
+        public ?string $shop_id,
     ) {}
 }

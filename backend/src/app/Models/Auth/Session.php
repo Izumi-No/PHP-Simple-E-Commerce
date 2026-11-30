@@ -34,7 +34,7 @@ final class Session extends Model
     public static function fromArray(array $data): self
     {
         return new self(
-            $data['user'],
+            $data['user'] ?? $data['user_id'] ?? '',
             new \DateTimeImmutable($data['expiration']),
             new \DateTimeImmutable($data['created_at']),
             $data['id'],

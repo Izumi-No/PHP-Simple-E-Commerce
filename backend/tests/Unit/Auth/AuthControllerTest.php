@@ -10,6 +10,7 @@ use Izumi\Backend\app\Models\Auth\TempUser;
 use Izumi\Backend\app\Models\Auth\User;
 use Izumi\Backend\app\Models\Auth\UserIdentity;
 use Izumi\Backend\app\Repositories\Sessions\InMemorySessionsRepository;
+use Izumi\Backend\app\Repositories\Shops\InMemoryShopsRepository;
 use Izumi\Backend\app\Repositories\TempUsers\InMemoryTempUsersRepository;
 use Izumi\Backend\app\Repositories\UserIdentities\InMemoryUserIdentitiesRepository;
 use Izumi\Backend\app\Repositories\Users\InMemoryUsersRepository;
@@ -23,6 +24,7 @@ final class AuthControllerTest extends TestCase
     private InMemoryUserIdentitiesRepository $identities;
     private InMemorySessionsRepository $sessions;
     private InMemoryTempUsersRepository $tempUsers;
+    private InMemoryShopsRepository $shops;
     private AuthController $controller;
 
     protected function setUp(): void
@@ -31,6 +33,7 @@ final class AuthControllerTest extends TestCase
         $this->identities = new InMemoryUserIdentitiesRepository();
         $this->sessions = new InMemorySessionsRepository();
         $this->tempUsers = new InMemoryTempUsersRepository();
+        $this->shops = new InMemoryShopsRepository();
 
         $resolver = new SessionResolver($this->sessions, $this->users);
 
@@ -39,6 +42,7 @@ final class AuthControllerTest extends TestCase
             $this->identities,
             $this->sessions,
             $this->tempUsers,
+            $this->shops,
             $resolver,
         );
     }

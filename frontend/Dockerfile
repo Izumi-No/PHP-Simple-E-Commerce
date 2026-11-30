@@ -11,6 +11,8 @@ RUN pnpm build
 
 FROM nginx:alpine
 
+COPY configs/nginx.conf /etc/nginx/nginx.conf
+
 WORKDIR /usr/share/nginx/html
 
 COPY --from=builder /app/dist .

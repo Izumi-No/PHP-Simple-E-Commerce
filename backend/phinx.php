@@ -1,5 +1,8 @@
 <?php
 
+$databaseUrl = getenv("DATABASE_URL") ?: "postgres://postgres:postgres@localhost:5432/postgres";
+$parsedUrl = parse_url($databaseUrl);
+
 return [
     "paths" => [
         "migrations" => "%%PHINX_CONFIG_DIR%%/db/migrations",
@@ -10,29 +13,29 @@ return [
         "default_environment" => "development",
         "production" => [
             "adapter" => "pgsql",
-            "host" => "localhost",
-            "name" => "postgres",
-            "user" => "postgres",
-            "pass" => "postgres",
-            "port" => "5432",
+            "host" => $parsedUrl["host"] ?? "localhost",
+            "name" => ltrim($parsedUrl["path"] ?? "", "/"),
+            "user" => $parsedUrl["user"] ?? "postgres",
+            "pass" => $parsedUrl["pass"] ?? "postgres",
+            "port" => $parsedUrl["port"] ?? "5432",
             "charset" => "utf8",
         ],
         "development" => [
             "adapter" => "pgsql",
-            "host" => "localhost",
-            "name" => "postgres",
-            "user" => "postgres",
-            "pass" => "postgres",
-            "port" => "5432",
+            "host" => $parsedUrl["host"] ?? "localhost",
+            "name" => ltrim($parsedUrl["path"] ?? "", "/"),
+            "user" => $parsedUrl["user"] ?? "postgres",
+            "pass" => $parsedUrl["pass"] ?? "postgres",
+            "port" => $parsedUrl["port"] ?? "5432",
             "charset" => "utf8",
         ],
         "testing" => [
             "adapter" => "pgsql",
-            "host" => "localhost",
-            "name" => "postgres",
-            "user" => "postgres",
-            "pass" => "postgres",
-            "port" => "5432",
+            "host" => $parsedUrl["host"] ?? "localhost",
+            "name" => ltrim($parsedUrl["path"] ?? "", "/"),
+            "user" => $parsedUrl["user"] ?? "postgres",
+            "pass" => $parsedUrl["pass"] ?? "postgres",
+            "port" => $parsedUrl["port"] ?? "5432",
             "charset" => "utf8",
         ],
     ],

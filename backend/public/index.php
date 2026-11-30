@@ -2,8 +2,22 @@
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use Izumi\Backend\app\Controllers\Auth\AuthController;
+use Izumi\Backend\app\Controllers\CollectableLists\CollectableListsController;
+use Izumi\Backend\app\Controllers\Collectables\CollectablesController;
+use Izumi\Backend\app\Controllers\Collectables\CollectableTagsController;
+use Izumi\Backend\app\Controllers\CollectableVariants\CollectableVariantsController;
+use Izumi\Backend\app\Controllers\Collections\CollectionsController;
+use Izumi\Backend\app\Controllers\Impressions\ImpressionsController;
 use Izumi\Backend\app\Controllers\ProductsController;
 use Izumi\Backend\app\Controllers\Shops\ShopsController;
+use Izumi\Backend\app\Repositories\CollectableListItems\PostgresCollectableListItemsRepository;
+use Izumi\Backend\app\Repositories\CollectableLists\PostgresCollectableListsRepository;
+use Izumi\Backend\app\Repositories\Collectables\PostgresCollectablesRepository;
+use Izumi\Backend\app\Repositories\CollectableTags\PostgresCollectableTagsRepository;
+use Izumi\Backend\app\Repositories\CollectableVariants\PostgresCollectableVariantsRepository;
+use Izumi\Backend\app\Repositories\Collections\PostgresCollectionsRepository;
+use Izumi\Backend\app\Repositories\Impressions\PostgresImpressionsRepository;
 use Izumi\Backend\app\Repositories\Products\PostgresProductsRepository;
 use Izumi\Backend\app\Repositories\Sessions\PostgresSessionsRepository;
 use Izumi\Backend\app\Repositories\Shops\PostgresShopsRepository;
@@ -45,14 +59,68 @@ $shopsRepository = new PostgresShopsRepository($pdo);
 $tagsRepository = new PostgresTagsRepository($pdo);
 $shopsController = new ShopsController($shopsRepository, $tagsRepository, $sessionResolver);
 
+// Collections dependencies
+$collectionsRepository = new PostgresCollectionsRepository($pdo);
+$collectionsController = new CollectionsController($collectionsRepository);
+
+// Collectables dependencies
+$collectablesRepository = new PostgresCollectablesRepository($pdo);
+$collectableVariantsRepository = new PostgresCollectableVariantsRepository($pdo);
+$collectableTagsRepository = new PostgresCollectableTagsRepository($pdo);
+$collectablesController = new CollectablesController(
+    $collectablesRepository,
+    $collectableVariantsRepository,
+    $collectableTagsRepository,
+);
+
+// Collectable Variants dependencies
+$collectableVariantsController = new CollectableVariantsController(
+    $collectableVariantsRepository,
+    $collectablesRepository,
+);
+
+// Impressions dependencies
+$impressionsRepository = new PostgresImpressionsRepository($pdo);
+$impressionsController = new ImpressionsController(
+    $impressionsRepository,
+    $collectablesRepository,
+    $usersRepository,
+    $sessionResolver,
+);
+
+// Collectable Lists dependencies
+$collectableListsRepository = new PostgresCollectableListsRepository($pdo);
+$collectableListItemsRepository = new PostgresCollectableListItemsRepository($pdo);
+$collectableListsController = new CollectableListsController(
+    $collectableListsRepository,
+    $collectableListItemsRepository,
+    $collectablesRepository,
+    $collectableVariantsRepository,
+    $sessionResolver,
+);
+
+// Collectable Tags dependencies
+$collectableTagsRepository = new PostgresCollectableTagsRepository($pdo);
+$collectableTagsController = new CollectableTagsController(
+    $collectablesRepository,
+    $tagsRepository,
+    $collectableTagsRepository,
+);
+
 $product_routes = require __DIR__ . '/../src/app/Routes/ProductsRoutes.php';
 $auth_routes = require __DIR__ . '/../src/app/Routes/AuthRoutes.php';
 $shops_routes = require __DIR__ . '/../src/app/Routes/ShopsRoutes.php';
+$collections_routes = require __DIR__ . '/../src/app/Routes/CollectionsRoutes.php';
+$collectables_routes = require __DIR__ . '/../src/app/Routes/CollectablesRoutes.php';
+$variants_routes = require __DIR__ . '/../src/app/Routes/CollectableVariantsRoutes.php';
+$impressions_routes = require __DIR__ . '/../src/app/Routes/ImpressionsRoutes.php';
+$lists_routes = require __DIR__ . '/../src/app/Routes/CollectableListsRoutes.php';
+$collectableTags_routes = require __DIR__ . '/../src/app/Routes/CollectableTagsRoutes.php';
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? null;
 $allowedOrigins = ['*'];
 if ($origin !== null && in_array($origin, $allowedOrigins, true)) {
-    header("Access-Control-Allow-Origin: $origin");
+    header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Credentials: true');
     header('Access-Control-Allow-Headers: Content-Type, Authorization');
     header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
@@ -62,9 +130,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
+
 $product_routes($router, $productController);
 $auth_routes($router, $authController);
 $shops_routes($router, $shopsController);
+$collections_routes($router, $collectionsController);
+$collectables_routes($router, $collectablesController);
+$variants_routes($router, $collectableVariantsController);
+$impressions_routes($router, $impressionsController);
+$lists_routes($router, $collectableListsController);
+$collectableTags_routes($router, $collectableTagsController);
 
 $openApiGenerator = new OpenApiGenerator();
 

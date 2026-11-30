@@ -29,7 +29,7 @@ final class CreateAuthTables extends AbstractMigration
         $this
             ->table('user_identities', ['id' => false])
             ->addColumn('id', 'uuid', ['null' => false])
-            ->addColumn('user_id', 'uuid', ['null' => false, 'reference' => ['table' => 'users', 'column' => 'id']])
+            ->addColumn('user_id', 'uuid', ['null' => false])
             ->addColumn('provider', 'string', ['limit' => 50, 'null' => false])
             ->addColumn('provider_subject', 'string', ['limit' => 512, 'null' => true])
             ->addColumn('email', 'string', ['limit' => 255, 'null' => true])
@@ -41,6 +41,7 @@ final class CreateAuthTables extends AbstractMigration
 
         $this->execute('ALTER TABLE user_identities ALTER COLUMN id SET DEFAULT gen_random_uuid()');
         $this->execute('ALTER TABLE user_identities ADD PRIMARY KEY (id)');
+        $this->execute('ALTER TABLE user_identities ADD CONSTRAINT user_identities_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id)');
 
         // Check constraint: password requires password_hash, oidc requires provider_subject
         $this->execute("ALTER TABLE user_identities ADD CONSTRAINT user_identities_provider_check CHECK (
@@ -67,7 +68,7 @@ final class CreateAuthTables extends AbstractMigration
         $this
             ->table('sessions', ['id' => false])
             ->addColumn('id', 'uuid', ['null' => false])
-            ->addColumn('user_id', 'uuid', ['null' => false, 'reference' => ['table' => 'users', 'column' => 'id']])
+            ->addColumn('user_id', 'uuid', ['null' => false])
             ->addColumn('expiration', 'timestamp', ['null' => false])
             ->addColumn('created_at', 'timestamp', ['default' => 'CURRENT_TIMESTAMP', 'null' => false])
             ->addColumn('updated_at', 'timestamp', ['default' => 'CURRENT_TIMESTAMP', 'null' => false])
@@ -76,6 +77,7 @@ final class CreateAuthTables extends AbstractMigration
 
         $this->execute('ALTER TABLE sessions ALTER COLUMN id SET DEFAULT gen_random_uuid()');
         $this->execute('ALTER TABLE sessions ADD PRIMARY KEY (id)');
+        $this->execute('ALTER TABLE sessions ADD CONSTRAINT sessions_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id)');
 
         // Index on expiration for expiry checks and cleanup
         $this->execute('CREATE INDEX sessions_expiration_idx ON sessions (expiration)');
