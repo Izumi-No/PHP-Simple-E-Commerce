@@ -32,6 +32,8 @@
 
 **Divergência chave:** O spec antigo descreve um marketplace **genérico**; o Doceiro é **verticalizado em colecionáveis** com dados estruturados (variant, grade, print run, collection membership como campos de primeira classe).
 
+**Nota importante:** Existe um sistema **legado de Products** (`/products` CRUD simples, migration `20260917055232_create_products_table.php`) separado do domínio principal de Collectables. O spec antigo mapeia mais próximo desse sistema legado, mas o produto real usa Collectables + Variants.
+
 ---
 
 ## 2. Recursos Principais (4 itens do spec)
@@ -39,7 +41,7 @@
 | # | Spec Antigo | Status | Realidade no Doceiro | Evidência |
 |---|-------------|--------|----------------------|-----------|
 | 1 | **Gerenciamento de Catálogo** — cadastro por formulário (nome, preço, estoque, descrição, imagem), exibição automática na vitrine | 🔄 **Evoluiu** | Collectables têm: nome, descrição, preço base, **múltiplas imagens (array)**, coleção opcional, **variantes** (condição, edição, grading, preço próprio, estoque próprio, imagem própria), tags da loja. Vitrine é por loja (`/shop/:id`) + marketplace global (`/colecionaveis`). | `Collectable.php:15-22`, `collectable-form.tsx:27-63`, `CollectablesController.php:54-61` |
-| 2 | **Acesso ao Carrinho** — área temporária, alterar qtd, remover, subtotal/total real-time | ✅ **Implementado** | Cart Sheet (side panel) com QuantityInput, subtotal por item, total, frete grátis > R$ 199, embalagem-presente inclusa. Persistência em localStorage (Zustand + persist middleware). Requer login para usar. | `cart-store.ts:1-106`, `cart-sheet.tsx:1-259`, `ProductDetailPage:162-187` |
+| 2 | **Acesso ao Carrinho** — área temporária, alterar qtd, remover, subtotal/total real-time | ✅ **Implementado** | **Híbrido**: Cart Sheet (side panel) com QuantityInput, subtotal/item, total, frete grátis > R$ 199, embalagem-presente. **Autenticados**: sincroniza com backend API (`/cart`, `/cart/items` via TanStack Query). **Guests**: localStorage (Zustand + persist). Requer login para operações (add/remove/update). | `cart-provider.tsx:1-181`, `cart-store.ts:1-106`, `cart-sheet.tsx:1-259`, `api.ts:494-558` |
 | 3 | **Controle de Estoque** — verificação disponibilidade, impedir compra > limite, exibir "Esgotado" | ✅ **Implementado** (por variante) | Estoque é **por variante** (não por produto). UI mostra badge "Só X em estoque", limita QuantityInput ao `maxQuantity`, overlay "Esgotado" no card, botão desabilitado. | `product-detail.tsx:127-132`, `CollectableVariant migration:22`, `cart-sheet.tsx:202` |
 | 4 | **Simulação de Checkout** — formulário entrega/pagamento fictício, baixa estoque, tela sucesso | ❌ **Não implementado** | **Checkout não existe**. Botão "Finalizar compra" no carrinho mostra toast "Em breve! 💕". Não há: formulário de endereço/pagamento, baixa de estoque automática, tela de pedido concluído, emails, orders table. | `cart-sheet.tsx:234-246`, `TEST_PLAN.md:24` (fora do escopo MVP) |
 
@@ -151,10 +153,10 @@ Rotas Principais:
 | `listarProdutos()` | 🔄 | `CollectablesController::getAll()` + `useCollectables()` hook | `CollectablesController.php:80-104`, `use-collectables.ts` |
 | `buscarProduto($id)` | 🔄 | `CollectablesController::getById()` + `useCollectable(id)` | `CollectablesController.php:111-128`, `use-collectables.ts` |
 | `cadastrarProduto($dados)` | 🔄 | `CollectablesController::create()` + `useCreateCollectable()` mutation | `CollectablesController.php:36-75`, `use-collectables.ts` |
-| `adicionarCarrinho($id, $qtd)` | ✅ | `useCart()` → `addItem({collectableId, variantId, quantity})` | `cart-store.ts:31-44`, `cart-provider.tsx` |
-| `removerCarrinho($id)` | ✅ | `useCart()` → `removeItem(id)` | `cart-store.ts:47-50` |
-| `atualizarQuantidadeCarrinho($id, $qtd)` | ✅ | `useCart()` → `updateQuantity(id, qty)` | `cart-store.ts:53-63` |
-| `calcularSubtotal($preco, $qtd)` | ✅ | `item.price * item.quantity` no store + `getSubtotal()` | `cart-store.ts:94-99` |
+| `adicionarCarrinho($id, $qtd)` | ✅ | `useCart()` → `addItem({collectableId, variantId, quantity})` → `POST /cart/items` (auth) ou localStorage (guest) | `cart-provider.tsx:96-108`, `cart-store.ts:31-44` |
+| `removerCarrinho($id)` | ✅ | `useCart()` → `removeItem(id)` → `DELETE /cart/items/{id}` (auth) ou localStorage (guest) | `cart-provider.tsx:110-114`, `cart-store.ts:47-50` |
+| `atualizarQuantidadeCarrinho($id, $qtd)` | ✅ | `useCart()` → `updateQuantity(id, qty)` → `PUT /cart/items/{id}` (auth) ou localStorage (guest) | `cart-provider.tsx:116-124`, `cart-store.ts:53-63` |
+| `calcularSubtotal($preco, $qtd)` | ✅ | `item.price * item.quantity` no store + `getSubtotal()` | `cart-store.ts:94-99`, `cart-provider.tsx:149-150` |
 | `calcularTotalCarrinho($itens)` | ✅ | `getSubtotal()` (soma de price*qty) + lógica frete no componente | `cart-sheet.tsx:220-227` |
 | `validarCheckout($dados)` | ❌ | **Não existe** (sem checkout) | — |
 | `finalizarCompra($carrinho, $cliente)` | ❌ | **Não existe** | — |
@@ -163,7 +165,7 @@ Rotas Principais:
 | Array Spec | Status | Equivalente Doceiro |
 |------------|--------|---------------------|
 | `$produtos` | 🔄 | `Collectable[]` + `CollectableVariant[]` (estruturados, não array plano) |
-| `$_SESSION['carrinho']` | 🔄 | `useCartStore` (Zustand + persist localStorage) — chave `doceiro:cart` |
+| `$_SESSION['carrinho']` | 🔄 | **Híbrido**: `useCartStore` (Zustand + persist localStorage, chave `doceiro:cart`) para guests + `CartProvider` + TanStack Query (`/cart`, `/cart/items`) para autenticados |
 | `$errosValidacao` | 🔄 | `formState.errors` (react-hook-form) + `ValidationError[]` backend DTO + `Error[]` Model |
 | `$dadosCliente` | 🔄 | `AuthContext.user` (UserIdentity + shopId) + `SessionResolver` |
 
@@ -177,7 +179,7 @@ Rotas Principais:
 |-------------|--------|-------------------|-----------|
 | **Vitrine** — cards (img, nome, preço, estoque, btn comprar), menu superior, ícone carrinho | 🔄 | **Múltiplas vitrines**: Landing (hero + showcase), Catálogo global (grid 1-4 col, busca, tabs, paginação), Loja (banner + grid + busca interna + tabs categoria). Cards: `ProductCard` (imagem, nome, preço, badge new/popular/limited/sold, rating, hover lift+glow). Header unificado em todas. | `ProductCard.tsx`, `landing.tsx`, `home.tsx`, `shop-storefront.tsx`, `TEST_PLAN.md:65-74` |
 | **Cadastro** — formulário central, btn "Salvar produto", msg sucesso/erro | 🔄 | **CollectableForm** (2 cards: Info Básica + Imagens + aviso Variantes). Validação inline por campo, toast global, loading state, navegação cancelar/salvar. Variantes gerenciadas à parte. | `collectable-form.tsx`, `TEST_PLAN.md:138-147` |
-| **Carrinho** — tabela (produto, qtd, subtotal, remoção, total geral) | ✅ | **Cart Sheet** (slide panel): lista cards (img, nome, variante, preço, QuantityInput, subtotal, trash), resumo (subtotal, frete grátis >199, embalagem-presente), btn "Finalizar compra" (placeholder), "Continuar comprando". | `cart-sheet.tsx`, `TEST_PLAN.md:93-105` |
+| **Carrinho** — tabela (produto, qtd, subtotal, remoção, total geral) | ✅ | **Cart Sheet** (slide panel): lista cards (img, nome, variante, preço, QuantityInput, subtotal, trash), resumo (subtotal, frete grátis >199, embalagem-presente), btn "Finalizar compra" (placeholder), "Continuar comprando". **Híbrido**: backend sync (auth) + localStorage (guest). | `cart-sheet.tsx`, `cart-provider.tsx`, `TEST_PLAN.md:93-105` |
 | **Checkout** — formulário dados + resumo pedido + btn "Finalizar compra" | ❌ | **Não existe** | — |
 | **Sucesso** — msg confirmação + retorno vitrine | ❌ | **Não existe** | — |
 
@@ -253,6 +255,8 @@ Rotas Principais:
 
 **Gap arquitetural massivo:** Monorepo com **backend PHP 8 moderno (PSR-4, DI, Repository Pattern, OpenAPI)** + **frontend React 18 + TypeScript + Vite + Tailwind + Design System completo** + **Infra as Code (Nix, Docker, Just)** vs. estrutura procedural PHP plana proposta.
 
+**Sistema legado coexistente:** O backend mantém `/products` CRUD simples (ProductsController, ProductsRepository, migration `create_products_table.php`) — separado do domínio Collectables. O frontend `api.ts` ainda exporta `fetchProducts()`/`fetchProductById()` para compatibilidade, mas as páginas usam Collectables.
+
 ---
 
 ## 10. Decisões Arquiteturais Críticas (Por que Mudou)
@@ -264,6 +268,7 @@ Rotas Principais:
 | **Frontend** | HTML/JS/CSS vanilla | **React 18 + TypeScript + Vite + Tailwind + Design System** | DX, componentização, type-safety, a11y, motion, theming, PWA-ready |
 | **Dados de Produto** | Produto simples (nome, preço, qtd, desc, img) | **Collection → Collectable → Variant (condition, edition, grading, price_override, qty, image)** | Colecionadores compram **variantes específicas**, não produtos genéricos |
 | **Estoque** | Por produto | **Por variante** | Uma mesma peça (Collectable) tem múltiplas condições/graus com estoques independentes |
+| **Gestão de Variantes** | Não existe | **Backend completo**: CRUD `/collectables/{id}/variants` + `/collectable-variants/{id}` (condition, edition, grading, price_override, qty, image) | Frontend page `/dashboard/collectables/:id/variants` referenciada mas não implementada ainda |
 | **Imagens** | 1 URL por produto | **Array de URLs por Collectable + 1 opcional por Variant** | Galeria rica, capa selecionável, fallback automático |
 | **Auth** | Session PHP simples | **Session-based HttpOnly cookies + SessionResolver + TempUsers + UserIdentities** | Segurança (CSRF considerations), suporte a usuários temporários, separação identidade/sessão |
 | **Carrinho** | `$_SESSION['carrinho']` | **Zustand + persist localStorage (guest) + API sincronizada (auth)** | Funciona offline, persiste cross-tab, hidrata no login |
@@ -307,7 +312,7 @@ Rotas Principais:
 | Página `checkout.php` com formulário endereço/pagamento | Alto (core e-commerce) | Placeholder apenas; `TEST_PLAN.md` lista como fora do MVP |
 | Baixa de estoque automática na finalização | Alto | Requer Orders table + transação + compensação |
 | Tela de "pedido concluído" / sucesso | Médio | Necessária para UX de compra |
-| `$_SESSION['carrinho']` server-side | Baixo | Substituído por localStorage + sync API (melhor) |
+| `$_SESSION['carrinho']` server-side | Baixo | **Parcialmente implementado**: backend tem `/cart` + `/cart/items` com CRUD completo; frontend usa hybrid (API para auth, localStorage para guest) |
 | `includes/` com PHP procedural | Baixo | Arquitetura superior implementada |
 | `cadastro.php` único para produto | Médio | Substituído por fluxo: Criar Loja → Dashboard → CollectableForm + Variants |
 | `carrinho.php` página dedicada | Baixo | Substituído por Sheet (melhor UX, acessível em qualquer página) |
@@ -325,6 +330,7 @@ Rotas Principais:
 | **Shops com vitrine própria** | Banner, nome, descrição, meta, busca interna, tabs categoria, CTA "Quer vender aqui" | Multi-tenant real |
 | **Tags por loja** | Categorização customizada pelo lojista | Seller efficiency |
 | **Collectable Lists (Want/Have/Trade)** | Listas pessoais curadas, itens com variante, progresso, compartilhamento | Collection-first navigation |
+| **Variants Management (Backend)** | CRUD completo de variantes: condition, edition, grading, price_override, quantity, image_url por collectable | Estoque granular por variante; frontend page pendente |
 | **Wishlist completa** | Personalização (apelido, email, cor), barra progresso, compartilhar link, add-to-cart | Repeat visit rate |
 | **Auth completo** | Register (buyer/seller), login, logout, verify, me, temp users, session resolver | Production-ready |
 | **Design System "Doceiro"** | Tokens OKLCH, Lora italic/Quicksand, 14px radius, paper shadows, motion polite, a11y WCAG AA | Brand cohesion, accessibility |
@@ -378,16 +384,16 @@ O projeto **excede** — demonstra: arquitetura em camadas, domain-driven design
 | `listarProdutos()` | `GET /collectables` + `useCollectables()` | 🔄 |
 | `buscarProduto($id)` | `GET /collectables/:id` + `useCollectable(id)` | 🔄 |
 | `cadastrarProduto()` | `POST /collectables` + `useCreateCollectable()` | 🔄 |
-| `adicionarCarrinho()` | `cartStore.addItem()` | ✅ |
-| `removerCarrinho()` | `cartStore.removeItem()` | ✅ |
-| `atualizarQuantidadeCarrinho()` | `cartStore.updateQuantity()` | ✅ |
-| `calcularSubtotal()` | `item.price * item.qty` (store) | ✅ |
+| `adicionarCarrinho()` | `CartProvider.addItem()` → `POST /cart/items` (auth) / `cartStore.addItem()` (guest) | ✅ |
+| `removerCarrinho()` | `CartProvider.removeItem()` → `DELETE /cart/items/{id}` (auth) / `cartStore.removeItem()` (guest) | ✅ |
+| `atualizarQuantidadeCarrinho()` | `CartProvider.updateQuantity()` → `PUT /cart/items/{id}` (auth) / `cartStore.updateQuantity()` (guest) | ✅ |
+| `calcularSubtotal()` | `item.price * item.qty` (store/provider) | ✅ |
 | `calcularTotalCarrinho()` | `getSubtotal()` + frete logic (UI) | ✅ |
 | `validarCheckout()` | — | ❌ |
 | `finalizarCompra()` | — | ❌ |
 | `baixarEstoque()` | — (seria em Variant) | ❌ |
 | `$produtos` | `Collectable[]` + `Variant[]` | 🔄 |
-| `$_SESSION['carrinho']` | `doceiro:cart` (Zustand persist) | 🔄 |
+| `$_SESSION['carrinho']` | **Híbrido**: `doceiro:cart` (Zustand persist, guest) + `GET/POST/PUT/DELETE /cart/items` (backend, auth) | 🔄 |
 | `$errosValidacao` | `formState.errors` + `ValidationError[]` + `Error[]` | 🔄 |
 | `$dadosCliente` | `AuthContext.user` (UserIdentity + shopId) | 🔄 |
 
