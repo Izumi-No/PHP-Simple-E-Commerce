@@ -1,6 +1,7 @@
 import axios from "axios";
 
 const API_URL =
+	import.meta.env.VITE_API_URL ||
 	(typeof process !== "undefined" && process.env?.API_URL) ||
 	"http://localhost:8080";
 
@@ -71,8 +72,15 @@ export async function fetchProducts(): Promise<Product[]> {
 }
 
 export async function fetchProductById(id: string): Promise<Product> {
-	const response = await api.get<ProductDTO>(`/products/${id}`);
-	return productFromDTO(response.data);
+	const response = await api.get<ProductDTO | { data: ProductDTO }>(
+		`/products/${id}`,
+	);
+	const data = response.data;
+	const dto =
+		typeof data === "object" && data !== null && "data" in data
+			? data.data
+			: data;
+	return productFromDTO(dto);
 }
 
 /* ---------- Shops ---------- */
@@ -81,8 +89,8 @@ export interface ShopDTO {
 	name: string;
 	banner: string | null;
 	owner: string;
-	created_at: string;
-	updated_at: string;
+	created_at?: string | null;
+	updated_at?: string | null;
 }
 
 export interface Shop {
@@ -100,8 +108,8 @@ export function shopFromDTO(dto: ShopDTO): Shop {
 		name: dto.name,
 		banner: dto.banner,
 		owner: dto.owner,
-		createdAt: new Date(dto.created_at),
-		updatedAt: new Date(dto.updated_at),
+		createdAt: dto.created_at ? new Date(dto.created_at) : new Date(),
+		updatedAt: dto.updated_at ? new Date(dto.updated_at) : new Date(),
 	};
 }
 
@@ -346,9 +354,10 @@ export async function deleteCollectable(id: string): Promise<void> {
 export interface TagDTO {
 	id: string;
 	name: string;
-	shop_id: string;
-	created_at: string;
-	updated_at: string;
+	shop_id?: string;
+	shop?: string;
+	created_at?: string | null;
+	updated_at?: string | null;
 }
 
 export interface Tag {
@@ -363,9 +372,9 @@ export function tagFromDTO(dto: TagDTO): Tag {
 	return {
 		id: dto.id,
 		name: dto.name,
-		shopId: dto.shop_id,
-		createdAt: new Date(dto.created_at),
-		updatedAt: new Date(dto.updated_at),
+		shopId: dto.shop_id ?? dto.shop ?? "",
+		createdAt: dto.created_at ? new Date(dto.created_at) : new Date(),
+		updatedAt: dto.updated_at ? new Date(dto.updated_at) : new Date(),
 	};
 }
 

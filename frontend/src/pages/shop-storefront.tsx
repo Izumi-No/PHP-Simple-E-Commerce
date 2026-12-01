@@ -156,10 +156,12 @@ export function ShopStorefrontPage() {
 								<Sparkles className="h-4 w-4" aria-hidden="true" />
 								<span>
 									Membro desde{" "}
-									{shop.createdAt.toLocaleDateString("pt-BR", {
-										month: "long",
-										year: "numeric",
-									})}
+									{Number.isNaN(shop.createdAt.getTime())
+										? "recentemente"
+										: shop.createdAt.toLocaleDateString("pt-BR", {
+												month: "long",
+												year: "numeric",
+											})}
 								</span>
 							</div>
 						</div>

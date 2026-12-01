@@ -12,18 +12,20 @@ final class Tag extends Model
         public string $name,
         public string $shop,
         string $id = '',
+        public ?string $created_at = null,
+        public ?string $updated_at = null,
     ) {
         parent::__construct($id);
     }
 
     /**
-     * @param array{name?: string, shop: string} $data
+     * @param array{name?: string, shop?: string, shop_id?: string} $data
      * @return list<Error>|self
      */
     public static function create(array $data): array|self
     {
         $name = $data['name'] ?? '';
-        $shop = $data['shop'] ?? '';
+        $shop = $data['shop'] ?? $data['shop_id'] ?? '';
 
         $errors = self::validate($name);
 
@@ -31,15 +33,23 @@ final class Tag extends Model
             return $errors;
         }
 
-        return new self($name, $shop);
+        $now = date('Y-m-d H:i:s');
+
+        return new self($name, $shop, '', $now, $now);
     }
 
     /**
-     * @param array{id: string, name: string, shop: string} $data
+     * @param array{id: string, name: string, shop?: string, shop_id?: string, created_at?: ?string, updated_at?: ?string} $data
      */
     public static function fromArray(array $data): self
     {
-        return new self($data['name'], $data['shop'], $data['id']);
+        return new self(
+            $data['name'],
+            $data['shop'] ?? $data['shop_id'] ?? '',
+            $data['id'],
+            $data['created_at'] ?? null,
+            $data['updated_at'] ?? null,
+        );
     }
 
     /**
@@ -56,12 +66,13 @@ final class Tag extends Model
         }
 
         $this->name = $name;
+        $this->updated_at = date('Y-m-d H:i:s');
 
         return [];
     }
 
     /**
-     * @return array{id: string, name: string, shop: string}
+     * @return array{id: string, name: string, shop: string, shop_id: string, created_at: ?string, updated_at: ?string}
      */
     public function toArray(): array
     {
@@ -69,6 +80,9 @@ final class Tag extends Model
             'id' => $this->id,
             'name' => $this->name,
             'shop' => $this->shop,
+            'shop_id' => $this->shop,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 

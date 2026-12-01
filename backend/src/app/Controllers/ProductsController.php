@@ -60,7 +60,7 @@ final class ProductsController extends Controller
             );
         }
 
-        $this->repository->save($product);
+        $product = $this->repository->save($product);
 
         return $this->response(
             [

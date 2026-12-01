@@ -16,7 +16,7 @@ final readonly class ImpressionRequestDTO extends DTO
         public int $rating,
 
         #[ApiProperty(description: 'Review content', example: 'Amazing card, perfect condition!')]
-        public string $content = '',
+        public ?string $content = null,
 
         #[ApiProperty(description: 'Array of review image URLs', example: '["https://example.com/review1.jpg"]')]
         /** @var array<string> */

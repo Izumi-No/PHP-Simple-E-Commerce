@@ -20,6 +20,7 @@ final class Impression extends Model
         public array $images,
         public ?string $deleted_at = null,
         string $id = '',
+        public ?string $created_at = null,
     ) {
         parent::__construct($id);
     }
@@ -42,11 +43,11 @@ final class Impression extends Model
             return $errors;
         }
 
-        return new self($userId, $collectableId, (int) $rating, $content, $images);
+        return new self($userId, $collectableId, (int) $rating, $content, $images, null, '', date('Y-m-d H:i:s'));
     }
 
     /**
-     * @param array{id: string, user_id: string, collectable_id: string, rating: int, content: ?string, images: array, deleted_at: ?string} $data
+     * @param array{id: string, user_id: string, collectable_id: string, rating: int, content: ?string, images: array, deleted_at?: ?string, created_at?: ?string} $data
      */
     public static function fromArray(array $data): self
     {
@@ -58,6 +59,7 @@ final class Impression extends Model
             is_array($data['images']) ? $data['images'] : json_decode($data['images'] ?? '[]', true),
             $data['deleted_at'] ?? null,
             $data['id'],
+            $data['created_at'] ?? null,
         );
     }
 
@@ -84,7 +86,7 @@ final class Impression extends Model
     }
 
     /**
-     * @return array{id: string, user_id: string, collectable_id: string, rating: int, content: ?string, images: array, deleted_at: ?string}
+     * @return array{id: string, user_id: string, collectable_id: string, rating: int, content: ?string, images: array, deleted_at: ?string, created_at: ?string}
      */
     public function toArray(): array
     {
@@ -96,6 +98,7 @@ final class Impression extends Model
             'content' => $this->content,
             'images' => $this->images,
             'deleted_at' => $this->deleted_at,
+            'created_at' => $this->created_at,
         ];
     }
 

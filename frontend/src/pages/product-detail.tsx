@@ -202,7 +202,7 @@ export function ProductDetailPage() {
 			} else {
 				await addToWishlist.mutateAsync({
 					collectable_id: product.id,
-					variant_id: selectedVariant?.id ?? null,
+					variant_id: selectedVariant?.id ?? undefined,
 					quantity: 1,
 				});
 				toast({

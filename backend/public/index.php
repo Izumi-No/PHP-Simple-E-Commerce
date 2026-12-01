@@ -11,6 +11,7 @@ use Izumi\Backend\app\Controllers\Collections\CollectionsController;
 use Izumi\Backend\app\Controllers\Impressions\ImpressionsController;
 use Izumi\Backend\app\Controllers\ProductsController;
 use Izumi\Backend\app\Controllers\Shops\ShopsController;
+use Izumi\Backend\app\Controllers\Users\UsersController;
 use Izumi\Backend\app\Repositories\CollectableListItems\PostgresCollectableListItemsRepository;
 use Izumi\Backend\app\Repositories\CollectableLists\PostgresCollectableListsRepository;
 use Izumi\Backend\app\Repositories\Collectables\PostgresCollectablesRepository;
@@ -40,6 +41,10 @@ $pdo = require __DIR__ . '/../src/app/Database/postgres.php';
 $productRepository = new PostgresProductsRepository($pdo);
 $productController = new ProductsController($productRepository);
 
+// Shops and Tags dependencies
+$shopsRepository = new PostgresShopsRepository($pdo);
+$tagsRepository = new PostgresTagsRepository($pdo);
+
 // Auth dependencies
 $usersRepository = new PostgresUsersRepository($pdo);
 $identitiesRepository = new PostgresUserIdentitiesRepository($pdo);
@@ -51,13 +56,12 @@ $authController = new AuthController(
     $identitiesRepository,
     $sessionsRepository,
     $tempUsersRepository,
+    $shopsRepository,
     $sessionResolver,
 );
 
-// Shops and Tags dependencies
-$shopsRepository = new PostgresShopsRepository($pdo);
-$tagsRepository = new PostgresTagsRepository($pdo);
 $shopsController = new ShopsController($shopsRepository, $tagsRepository, $sessionResolver);
+$usersController = new UsersController($usersRepository, $identitiesRepository, $shopsRepository, $sessionResolver);
 
 // Collections dependencies
 $collectionsRepository = new PostgresCollectionsRepository($pdo);
@@ -116,11 +120,20 @@ $variants_routes = require __DIR__ . '/../src/app/Routes/CollectableVariantsRout
 $impressions_routes = require __DIR__ . '/../src/app/Routes/ImpressionsRoutes.php';
 $lists_routes = require __DIR__ . '/../src/app/Routes/CollectableListsRoutes.php';
 $collectableTags_routes = require __DIR__ . '/../src/app/Routes/CollectableTagsRoutes.php';
+$users_routes = require __DIR__ . '/../src/app/Routes/UsersRoutes.php';
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? null;
-$allowedOrigins = ['*'];
-if ($origin !== null && in_array($origin, $allowedOrigins, true)) {
-    header('Access-Control-Allow-Origin: *');
+$rawAllowedOrigins = getenv('CORS_ALLOWED_ORIGINS') ?: 'http://localhost:3000,http://localhost:5173,http://localhost:1234,http://127.0.0.1:3000,http://127.0.0.1:5173,http://127.0.0.1:1234';
+$allowedOrigins = array_values(array_filter(array_map('trim', explode(',', $rawAllowedOrigins))));
+$isAllowedOrigin = $origin !== null && (
+    in_array('*', $allowedOrigins, true) ||
+    in_array($origin, $allowedOrigins, true) ||
+    preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#i', $origin) === 1
+);
+
+if ($isAllowedOrigin) {
+    header("Access-Control-Allow-Origin: {$origin}");
+    header('Vary: Origin');
     header('Access-Control-Allow-Credentials: true');
     header('Access-Control-Allow-Headers: Content-Type, Authorization');
     header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
@@ -140,6 +153,7 @@ $variants_routes($router, $collectableVariantsController);
 $impressions_routes($router, $impressionsController);
 $lists_routes($router, $collectableListsController);
 $collectableTags_routes($router, $collectableTagsController);
+$users_routes($router, $usersController);
 
 $openApiGenerator = new OpenApiGenerator();
 

@@ -52,6 +52,7 @@ export function CollectableFormPage() {
 		register,
 		handleSubmit,
 		reset,
+		setValue,
 		formState: { errors, isSubmitting },
 	} = useForm<CollectableFormData>({
 		defaultValues: {
@@ -94,7 +95,7 @@ export function CollectableFormPage() {
 					data: {
 						name: data.name,
 						description: data.description,
-						images: data.images,
+						images,
 						price: data.price,
 						collection_id: data.collection_id || null,
 					},
@@ -109,7 +110,7 @@ export function CollectableFormPage() {
 					collection_id: data.collection_id || undefined,
 					name: data.name,
 					description: data.description,
-					images: data.images,
+					images,
 					price: data.price,
 				});
 				toast({
@@ -156,12 +157,18 @@ export function CollectableFormPage() {
 			});
 			return;
 		}
-		setImages((prev) => [...prev, url]);
+		const next = [...images, url];
+		setImages(next);
+		setValue("images", next, { shouldDirty: true });
 		setNewImageUrl("");
 	};
 
 	const removeImage = (index: number) => {
-		setImages((prev) => prev.filter((_, i) => i !== index));
+		setImages((prev) => {
+			const next = prev.filter((_, i) => i !== index);
+			setValue("images", next, { shouldDirty: true });
+			return next;
+		});
 	};
 
 	if (!shopId) {
@@ -456,6 +463,7 @@ export function CollectableFormPage() {
 														const next = [...prev];
 														const item = next.splice(index, 1)[0];
 														next.unshift(item);
+														setValue("images", next, { shouldDirty: true });
 														return next;
 													});
 												}}

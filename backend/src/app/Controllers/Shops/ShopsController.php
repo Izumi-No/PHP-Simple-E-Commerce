@@ -84,12 +84,35 @@ final class ShopsController extends Controller
             return $this->response(['errors' => self::mapErrors($shop)], 422);
         }
 
-        $this->shops->save($shop);
+        $shop = $this->shops->save($shop);
 
         return $this->response([
             'message' => 'Shop created successfully',
             'data' => $shop->toArray(),
         ], 201);
+    }
+
+    #[ApiOperation(summary: 'List all tags in a shop (public)', tags: ['shops'])]
+    #[ApiResponse(status: 200, description: 'List of shop tags', dto: TagResponseDTO::class)]
+    #[ApiResponse(status: 400, description: 'Shop ID is required')]
+    #[ApiResponse(status: 404, description: 'Shop not found')]
+    public function getTags(Request $request): Response
+    {
+        $shopId = $request->params['shopId'] ?? '';
+        if ($shopId === '') {
+            return $this->response(['error' => 'Shop ID is required'], 400);
+        }
+
+        $shop = $this->shops->findById($shopId);
+        if ($shop === null) {
+            return $this->response(['error' => 'Shop not found'], 404);
+        }
+
+        $tags = $this->tags->findByShop($shopId);
+
+        return $this->response([
+            'data' => array_map(static fn(Tag $tag): array => $tag->toArray(), $tags),
+        ]);
     }
 
     #[ApiOperation(summary: 'Create a tag in a shop (owner only)', request: TagCreateDTO::class, tags: ['shops'])]
@@ -153,7 +176,7 @@ final class ShopsController extends Controller
             return $this->response(['errors' => self::mapErrors($tag)], 422);
         }
 
-        $this->tags->save($tag);
+        $tag = $this->tags->save($tag);
 
         return $this->response([
             'message' => 'Tag created successfully',
@@ -283,10 +306,11 @@ final class ShopsController extends Controller
         }
 
         $dto = $result->value();
+        $rawData = $request->json();
 
         $updateData = [];
         if ($dto->name !== null) $updateData['name'] = $dto->name;
-        if ($dto->banner !== null) $updateData['banner'] = $dto->banner;
+        if (array_key_exists('banner', $rawData)) $updateData['banner'] = $dto->banner;
 
         if ($updateData === []) {
             return $this->response(['error' => 'No fields to update'], 400);

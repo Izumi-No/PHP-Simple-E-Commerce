@@ -179,6 +179,35 @@ final class ShopsControllerTest extends TestCase
         $this->assertSame(401, $response->status);
     }
 
+    // ── Tag listing ──
+
+    public function testGetTagsInShop(): void
+    {
+        $shop = $this->createShop();
+        $this->createTag($shop->id);
+        unset($_COOKIE[SessionResolver::COOKIE_NAME]);
+
+        $request = new Request(method: 'GET', uri: "/shops/{$shop->id}/tags", params: [
+            'shopId' => $shop->id,
+        ]);
+        $response = $this->controller->getTags($request);
+
+        $this->assertSame(200, $response->status);
+        $this->assertCount(1, $response->body['data']);
+        $this->assertSame('Test Tag', $response->body['data'][0]['name']);
+        $this->assertSame($shop->id, $response->body['data'][0]['shop_id']);
+    }
+
+    public function testGetTagsReturns404ForMissingShop(): void
+    {
+        $request = new Request(method: 'GET', uri: '/shops/non-existent/tags', params: [
+            'shopId' => 'non-existent',
+        ]);
+        $response = $this->controller->getTags($request);
+
+        $this->assertSame(404, $response->status);
+    }
+
     // ── Tag deletion ──
 
     public function testDeleteTagInShop(): void

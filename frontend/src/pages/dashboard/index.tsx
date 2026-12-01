@@ -183,10 +183,11 @@ export function DashboardPage() {
 									asChild
 									variant="ghost"
 									className="mt-4 w-full h-auto p-2 text-xs"
-									href={stat.href}
 								>
-									<ArrowUpRight className="mr-1 h-3 w-3" aria-hidden="true" />
-									Ver detalhes
+									<Link to={stat.href}>
+										<ArrowUpRight className="mr-1 h-3 w-3" aria-hidden="true" />
+										Ver detalhes
+									</Link>
 								</Button>
 							</CardContent>
 						</Card>
@@ -203,10 +204,11 @@ export function DashboardPage() {
 							asChild
 							variant="ghost"
 							size="sm"
-							href="/dashboard/collectables"
 						>
-							Ver todos
-							<ArrowUpRight className="ml-1 h-4 w-4" aria-hidden="true" />
+							<Link to="/dashboard/collectables">
+								Ver todos
+								<ArrowUpRight className="ml-1 h-4 w-4" aria-hidden="true" />
+							</Link>
 						</Button>
 					</div>
 

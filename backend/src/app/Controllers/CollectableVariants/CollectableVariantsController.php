@@ -66,7 +66,7 @@ final class CollectableVariantsController extends Controller
             return $this->response(['errors' => self::mapErrors($variant)], 422);
         }
 
-        $this->repository->save($variant);
+        $variant = $this->repository->save($variant);
 
         return $this->response([
             'message' => 'Variant created successfully',
@@ -150,6 +150,10 @@ final class CollectableVariantsController extends Controller
         if (isset($data['price_override'])) $updateData['price_override'] = $data['price_override'] > 0 ? $data['price_override'] : null;
         if (isset($data['quantity'])) $updateData['quantity'] = $data['quantity'];
         if (isset($data['image_url'])) $updateData['image_url'] = $data['image_url'];
+
+        if ($updateData === []) {
+            return $this->response(['error' => 'No fields to update'], 400);
+        }
 
         $errors = $variant->update($updateData);
 

@@ -13,7 +13,7 @@ final readonly class CollectableListItemRequestDTO extends DTO
         public string $collectable_id,
 
         #[ApiProperty(description: 'Variant ID (optional)', example: 'uuid')]
-        public string $variant_id = '',
+        public ?string $variant_id = null,
 
         #[ApiProperty(description: 'Quantity (min 1 for cart)', example: 1)]
         #[Min(1)]

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "title": "Design System: Doceiro",
+  "extensions": {
+    "colorMeta": {
+      "background": { "role": "neutral", "displayName": "Parchment", "canonical": "oklch(0.978 0.018 85)", "tonalRamp": ["oklch(0.15 0.018 85)", "oklch(0.25 0.018 85)", "oklch(0.35 0.018 85)", "oklch(0.45 0.018 85)", "oklch(0.55 0.018 85)", "oklch(0.68 0.018 85)", "oklch(0.82 0.018 85)", "oklch(0.978 0.018 85)"] },
+      "foreground": { "role": "neutral", "displayName": "Ink", "canonical": "oklch(0.28 0.042 32)", "tonalRamp": ["oklch(0.95 0.005 32)", "oklch(0.85 0.01 32)", "oklch(0.7 0.02 32)", "oklch(0.55 0.03 32)", "oklch(0.42 0.038 32)", "oklch(0.35 0.04 32)", "oklch(0.28 0.042 32)", "oklch(0.18 0.042 32)"] },
+      "card": { "role": "neutral", "displayName": "Card Surface", "canonical": "oklch(0.993 0.008 88)", "tonalRamp": ["oklch(0.18 0.008 88)", "oklch(0.28 0.008 88)", "oklch(0.42 0.008 88)", "oklch(0.6 0.008 88)", "oklch(0.78 0.008 88)", "oklch(0.88 0.008 88)", "oklch(0.95 0.008 88)", "oklch(0.993 0.008 88)"] },
+      "primary": { "role": "primary", "displayName": "Dusty Rose", "canonical": "oklch(0.56 0.12 348)", "tonalRamp": ["oklch(0.35 0.12 348)", "oklch(0.42 0.12 348)", "oklch(0.48 0.12 348)", "oklch(0.56 0.12 348)", "oklch(0.64 0.11 348)", "oklch(0.72 0.1 348)", "oklch(0.82 0.08 348)", "oklch(0.92 0.04 348)"] },
+      "secondary": { "role": "secondary", "displayName": "Sage Whisper", "canonical": "oklch(0.72 0.09 155)", "tonalRamp": ["oklch(0.35 0.09 155)", "oklch(0.45 0.09 155)", "oklch(0.55 0.09 155)", "oklch(0.63 0.09 155)", "oklch(0.72 0.09 155)", "oklch(0.8 0.07 155)", "oklch(0.88 0.05 155)", "oklch(0.94 0.02 155)"] },
+      "accent": { "role": "tertiary", "displayName": "Butter Cream", "canonical": "oklch(0.84 0.065 65)", "tonalRamp": ["oklch(0.4 0.065 65)", "oklch(0.5 0.065 65)", "oklch(0.6 0.065 65)", "oklch(0.7 0.065 65)", "oklch(0.78 0.06 65)", "oklch(0.84 0.065 65)", "oklch(0.9 0.04 65)", "oklch(0.96 0.015 65)"] },
+      "muted": { "role": "neutral", "displayName": "Muted Surface", "canonical": "oklch(0.955 0.016 80)", "tonalRamp": ["oklch(0.2 0.016 80)", "oklch(0.35 0.016 80)", "oklch(0.5 0.016 80)", "oklch(0.65 0.016 80)", "oklch(0.78 0.016 80)", "oklch(0.87 0.016 80)", "oklch(0.93 0.016 80)", "oklch(0.955 0.016 80)"] },
+      "border": { "role": "neutral", "displayName": "Border", "canonical": "oklch(0.86 0.024 60 / 0.65)", "tonalRamp": ["oklch(0.25 0.024 60)", "oklch(0.38 0.024 60)", "oklch(0.5 0.024 60)", "oklch(0.62 0.024 60)", "oklch(0.74 0.024 60)", "oklch(0.82 0.024 60)", "oklch(0.86 0.024 60)", "oklch(0.92 0.02 60)"] },
+      "ring": { "role": "primary", "displayName": "Focus Ring", "canonical": "oklch(0.56 0.12 348 / 0.45)", "tonalRamp": ["oklch(0.56 0.12 348 / 0.15)", "oklch(0.56 0.12 348 / 0.25)", "oklch(0.56 0.12 348 / 0.35)", "oklch(0.56 0.12 348 / 0.45)", "oklch(0.56 0.12 348 / 0.55)", "oklch(0.56 0.12 348 / 0.65)", "oklch(0.56 0.12 348 / 0.75)", "oklch(0.56 0.12 348 / 0.85)"] },
+      "destructive": { "role": "destructive", "displayName": "Destructive", "canonical": "oklch(0.60 0.18 15)", "tonalRamp": ["oklch(0.3 0.18 15)", "oklch(0.4 0.18 15)", "oklch(0.5 0.18 15)", "oklch(0.55 0.18 15)", "oklch(0.6 0.18 15)", "oklch(0.68 0.16 15)", "oklch(0.78 0.12 15)", "oklch(0.88 0.06 15)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headlines only. One per viewport. Always Lora italic." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles, page headers. Lora italic." },
+      "title": { "displayName": "Title", "purpose": "Card titles, product names, sheet titles. Lora italic." },
+      "body": { "displayName": "Body", "purpose": "All paragraph copy, descriptions, form help text. Quicksand. Max line length 65ch." },
+      "label": { "displayName": "Label", "purpose": "Input labels, button text, badge text, navigation links. Quicksand 500." }
+    },
+    "shadows": [
+      { "name": "card-rest", "value": "0 1px 3px oklch(0.4 0.03 60 / 0.07), 0 4px 16px oklch(0.4 0.03 60 / 0.055), inset 0 1px 0 oklch(1 0 0 / 0.6)", "purpose": "Default elevation for cards, sheets, popovers. Three layers: ambient, directional, inset highlight." },
+      { "name": "card-hover", "value": "0 2px 6px oklch(0.4 0.03 60 / 0.1), 0 8px 24px oklch(0.4 0.03 60 / 0.08), inset 0 1px 0 oklch(1 0 0 / 0.6)", "purpose": "Hover/focus state for interactive cards. Deepens directional layer, keeps inset highlight." },
+      { "name": "sheet-panel", "value": "-4px 0 32px oklch(0 0 0 / 0.12)", "purpose": "Right-sliding sheet/cart panel. Stronger horizontal spread." },
+      { "name": "toast", "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)", "purpose": "Toast notifications. Standard Tailwind shadow-lg with border." },
+      { "name": "focus-glow", "value": "0 0 0 3px var(--ring)", "purpose": "Keyboard focus indicator. Primary-colored, 3px spread, no outline." },
+      { "name": "product-card-hover-glow", "value": "0 0 20px oklch(from var(--primary) l c h / 0.3)", "purpose": "Product card hover: primary-colored glow ring around image area." }
+    ],
+    "motion": [
+      { "name": "ease-entrance", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Gentle overshoot entrance for fade-slide-up, sheet open, card stagger." },
+      { "name": "ease-exit", "value": "ease-out", "purpose": "Standard exit for fades, slides, hover reversions." },
+      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Default easing for state transitions (button hover, input focus)." },
+      { "name": "duration-micro", "value": "150ms", "purpose": "Micro-interactions: button press, badge pulse, input focus ring." },
+      { "name": "duration-standard", "value": "200ms", "purpose": "Standard transitions: button hover, card hover, tab switch." },
+      { "name": "duration-macro", "value": "300ms", "purpose": "Layout transitions: sheet slide, card entrance stagger base." },
+      { "name": "duration-skeleton", "value": "1.6s", "purpose": "Skeleton shimmer animation loop." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "btn-primary",
+      "description": "Primary action button — Dusty Rose fill, white text, lifts on hover.",
+      "html": "<button class=\"ds-btn-primary\">Quero este</button>",
+      "css": ".ds-btn-primary { background: var(--primary); color: var(--primary-foreground); border: none; border-radius: var(--radius); padding: 0.75rem 1.5rem; font-family: var(--font-sans); font-weight: 500; font-size: 0.875rem; cursor: pointer; box-shadow: 0 1px 3px oklch(from var(--primary) l c h / 0.3); transition: all 200ms ease-out; } .ds-btn-primary:hover { filter: brightness(1.08); box-shadow: 0 2px 8px oklch(from var(--primary) l c h / 0.4); transform: translateY(-1px); } .ds-btn-primary:active { transform: translateY(0); filter: brightness(0.96); } .ds-btn-primary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "btn-outline",
+      "description": "Secondary action — transparent, border, shifts to primary on hover.",
+      "html": "<button class=\"ds-btn-outline\">Continuar comprando</button>",
+      "css": ".ds-btn-outline { background: transparent; color: var(--foreground); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1.5rem; font-family: var(--font-sans); font-weight: 500; font-size: 0.875rem; cursor: pointer; transition: all 200ms ease-out; } .ds-btn-outline:hover { border-color: var(--primary); color: var(--primary); background: oklch(from var(--primary) l c h / 0.06); } .ds-btn-outline:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "btn-ghost",
+      "description": "Tertiary/quiet action — transparent, muted text, subtle hover tint.",
+      "html": "<button class=\"ds-btn-ghost\">Fechar</button>",
+      "css": ".ds-btn-ghost { background: transparent; color: var(--muted-foreground); border: none; border-radius: var(--radius); padding: 0.75rem 1.5rem; font-family: var(--font-sans); font-weight: 500; font-size: 0.875rem; cursor: pointer; transition: all 200ms ease-out; } .ds-btn-ghost:hover { background: var(--muted); color: var(--foreground); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "card-base",
+      "description": "Collectible display case — aspect-square image, hover lift + glow, staggered entrance.",
+      "html": "<article class=\"ds-product-card\">\n  <div class=\"ds-product-image\">\n    <img src=\"https://picsum.photos/seed/kirby/400/400\" alt=\"Kirby plush\" loading=\"lazy\" />\n    <span class=\"ds-badge ds-badge-new\">Novo</span>\n  </div>\n  <div class=\"ds-product-content\">\n    <h3 class=\"ds-product-title\">Kirby Plush Bastão Macio</h3>\n    <p class=\"ds-product-desc\">Maciez que abraça, do jeitinho do Kirby.</p>\n    <div class=\"ds-product-rating\" aria-label=\"4.9 de 5 estrelas\">★★★★★ <span>4.9</span></div>\n    <div class=\"ds-product-footer\">\n      <span class=\"ds-product-price\">R$ 129,90</span>\n      <button class=\"ds-btn-primary ds-btn-sm\">Quero este</button>\n    </div>\n  </div>\n</article>",
+      "css": ".ds-product-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); transition: box-shadow 220ms ease, transform 220ms ease; overflow: hidden; display: flex; flex-direction: column; animation: fadeSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both; } .ds-product-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); } .ds-product-image { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; background: var(--muted); } .ds-product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease; } .ds-product-card:hover .ds-product-image img { transform: scale(1.05); } .ds-product-card:hover .ds-product-image::after { content: \"\"; position: absolute; inset: 0; border-radius: var(--radius) var(--radius) 0 0; border: 2px solid transparent; box-shadow: 0 0 20px oklch(from var(--primary) l c h / 0.3); pointer-events: none; } .ds-badge { position: absolute; top: 0.75rem; left: 0.75rem; z-index: 10; padding: 0.25rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; font-family: var(--font-sans); } .ds-badge-new { background: oklch(from var(--primary) l c h / 0.12); color: var(--primary); border: 1px solid oklch(from var(--primary) l c h / 0.25); } .ds-badge-popular { background: oklch(from var(--secondary) l c h / 0.15); color: var(--secondary-foreground); border: 1px solid oklch(from var(--secondary) l c h / 0.3); } .ds-badge-limited { background: oklch(from var(--accent) l c h / 0.18); color: var(--accent-foreground); border: 1px solid oklch(from var(--accent) l c h / 0.3); } .ds-product-content { padding: 1.5rem; display: flex; flex-direction: column; flex: 1; gap: 0.75rem; } .ds-product-title { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1rem; line-height: 1.3; color: var(--foreground); margin: 0; } .ds-product-desc { font-size: 0.875rem; line-height: 1.5; color: var(--muted-foreground); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .ds-product-rating { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: var(--accent-foreground); } .ds-product-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: 0.5rem; border-top: 1px solid var(--border); } .ds-product-price { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.125rem; color: var(--primary); } .ds-btn-sm { padding: 0.5rem 1rem; font-size: 0.8125rem; height: auto; } @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Text input — paper background, primary focus ring, warm borders.",
+      "html": "<input type=\"email\" class=\"ds-input\" placeholder=\"seu@email.com\" aria-label=\"Email\" />",
+      "css": ".ds-input { width: 100%; height: 2.5rem; padding: 0 0.75rem; font-family: var(--font-sans); font-size: 0.875rem; background: var(--input); border: 1px solid var(--border); border-radius: var(--radius); color: var(--foreground); transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: var(--muted-foreground); } .ds-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); } .ds-input:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Badge (New)",
+      "kind": "chip",
+      "refersTo": "badge-new",
+      "description": "Semantic badge for new arrivals — primary tint.",
+      "html": "<span class=\"ds-badge ds-badge-new\">Novo</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.5rem; border-radius: 9999px; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600; border: 1px solid; } .ds-badge-new { background: oklch(from var(--primary) l c h / 0.12); color: var(--primary); border-color: oklch(from var(--primary) l c h / 0.25); } .ds-badge-popular { background: oklch(from var(--secondary) l c h / 0.15); color: var(--secondary-foreground); border-color: oklch(from var(--secondary) l c h / 0.3); } .ds-badge-limited { background: oklch(from var(--accent) l c h / 0.18); color: var(--accent-foreground); border-color: oklch(from var(--accent) l c h / 0.3); }"
+    },
+    {
+      "name": "Sheet / Cart Panel",
+      "kind": "custom",
+      "refersTo": "sheet-panel",
+      "description": "Right-sliding drawer for cart — full height, card surface, backdrop overlay.",
+      "html": "<div class=\"ds-sheet-overlay\"></div>\n<div class=\"ds-sheet-panel open\">\n  <header class=\"ds-sheet-header\">\n    <h2 class=\"ds-sheet-title\">Sua caixinha ✿</h2>\n    <button class=\"ds-btn-ghost ds-btn-icon\" aria-label=\"Fechar\">×</button>\n  </header>\n  <div class=\"ds-sheet-content\">\n    <div class=\"ds-cart-item\">\n      <img src=\"https://picsum.photos/seed/kirby/80/80\" alt=\"Kirby plush\" />\n      <div>\n        <h4 class=\"ds-cart-item-title\">Kirby Plush</h4>\n        <span class=\"ds-cart-item-price\">R$ 129,90</span>\n        <input type=\"number\" class=\"ds-qty\" value=\"1\" min=\"1\" max=\"99\" />\n      </div>\n      <button class=\"ds-btn-ghost ds-btn-icon\" aria-label=\"Remover\">🗑</button>\n    </div>\n  </div>\n  <footer class=\"ds-sheet-footer\">\n    <div class=\"ds-subtotal\"><span>Subtotal</span><span>R$ 129,90</span></div>\n    <button class=\"ds-btn-primary ds-btn-lg ds-btn-full\">Finalizar compra</button>\n    <button class=\"ds-btn-outline ds-btn-full\">Continuar comprando</button>\n  </footer>\n</div>",
+      "css": ".ds-sheet-overlay { position: fixed; inset: 0; z-index: 40; background: oklch(0 0 0 / 0.4); backdrop-filter: blur(2px); animation: fadeIn 200ms ease-out; } .ds-sheet-panel { position: fixed; top: 0; right: 0; height: 100%; z-index: 50; width: 100%; max-width: 380px; display: flex; flex-direction: column; background: var(--card); border-left: 1px solid var(--border); box-shadow: -4px 0 32px oklch(0 0 0 / 0.12); transform: translateX(100%); transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-sheet-panel.open { transform: translateX(0); } .ds-sheet-header { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem; border-bottom: 1px solid var(--border); } .ds-sheet-title { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.125rem; margin: 0; } .ds-sheet-content { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; } .ds-cart-item { display: flex; gap: 0.75rem; padding: 0.75rem; background: var(--muted); border: 1px solid var(--border); border-radius: var(--radius); } .ds-cart-item img { width: 5rem; height: 5rem; object-fit: cover; border-radius: 0.5rem; flex-shrink: 0; } .ds-cart-item-title { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-cart-item-price { font-size: 0.875rem; font-weight: 600; color: var(--primary); } .ds-qty { width: 60px; height: 2rem; padding: 0 0.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--input); font-family: var(--font-sans); font-size: 0.875rem; text-align: center; } .ds-sheet-footer { padding: 1.5rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.75rem; } .ds-subtotal { display: flex; justify-content: space-between; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.125rem; } .ds-subtotal span:last-child { color: var(--primary); } .ds-btn-full { width: 100%; } .ds-btn-lg { padding: 1rem 1.5rem; font-size: 1rem; } .ds-btn-icon { width: 2.5rem; height: 2.5rem; padding: 0; display: flex; align-items: center; justify-content: center; } @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }"
+    },
+    {
+      "name": "Toast (Success)",
+      "kind": "custom",
+      "refersTo": "toast-success",
+      "description": "Success notification — green tint, slide-in from top-right.",
+      "html": "<div class=\"ds-toast ds-toast-success\" role=\"alert\">\n  <div class=\"ds-toast-icon\">✓</div>\n  <div>\n    <h4 class=\"ds-toast-title\">Adicionado ao carrinho! 💕</h4>\n    <p class=\"ds-toast-desc\">Kirby Plush está na sua caixinha.</p>\n  </div>\n  <button class=\"ds-toast-close\" aria-label=\"Fechar\">×</button>\n</div>",
+      "css": ".ds-toast { display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem; border-radius: var(--radius); border: 1px solid; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); min-width: 280px; max-width: 380px; animation: slideIn 300ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-toast-success { background: oklch(0.7 0.15 145 / 0.1); border-color: oklch(0.7 0.15 145 / 0.5); color: var(--card-foreground); } .ds-toast-icon { flex-shrink: 0; width: 1.25rem; height: 1.25rem; display: flex; align-items: center; justify-content: center; background: oklch(0.7 0.15 145); color: white; border-radius: 50%; font-size: 0.75rem; font-weight: bold; } .ds-toast-title { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 0.875rem; margin: 0 0 0.25rem; } .ds-toast-desc { font-size: 0.875rem; color: var(--muted-foreground); margin: 0; } .ds-toast-close { position: absolute; top: 0.5rem; right: 0.5rem; padding: 0.25rem; color: var(--foreground); opacity: 0.5; background: none; border: none; border-radius: 0.25rem; cursor: pointer; transition: opacity 150ms; } .ds-toast-close:hover { opacity: 1; } @keyframes slideIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }"
+    },
+    {
+      "name": "Header / Navigation",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "Sticky header with backdrop blur, logo, nav links, theme toggle, cart button.",
+      "html": "<header class=\"ds-header\">\n  <div class=\"ds-header-inner\">\n    <a href=\"/\" class=\"ds-logo\" aria-label=\"Doceiro - Início\">\n      <svg class=\"ds-logo-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14l-5-4.87 6.26-3.01L12 2z\"/></svg>\n      <span>Doceiro</span>\n    </a>\n    <nav class=\"ds-nav\" aria-label=\"Navegação principal\">\n      <a href=\"/\" class=\"ds-nav-link\">Colecionáveis</a>\n      <a href=\"/wishlist\" class=\"ds-nav-link\">Lista de Desejos</a>\n    </nav>\n    <div class=\"ds-header-actions\">\n      <button class=\"ds-btn-ghost ds-btn-icon\" aria-label=\"Alternar tema\">☀️</button>\n      <button class=\"ds-btn-ghost ds-btn-icon ds-cart-btn\" aria-label=\"Carrinho com 3 itens\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1 0 8h\"/></svg>\n        <span class=\"ds-cart-badge\">3</span>\n      </button>\n    </div>\n  </div>\n</header>",
+      "css": ".ds-header { position: sticky; top: 0; z-index: 50; width: 100%; border-bottom: 1px solid var(--border); background: oklch(from var(--background) l c h / 0.8); backdrop-filter: blur(12px); } .ds-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4.5rem; } .ds-logo { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.25rem; color: var(--foreground); text-decoration: none; transition: opacity 200ms; } .ds-logo:hover { opacity: 0.8; } .ds-logo-icon { width: 1.5rem; height: 1.5rem; color: var(--primary); } .ds-nav { display: flex; align-items: center; gap: 1.5rem; } .ds-nav-link { font-size: 0.875rem; font-weight: 500; color: var(--muted-foreground); text-decoration: none; transition: color 200ms; } .ds-nav-link:hover { color: var(--foreground); } .ds-header-actions { display: flex; align-items: center; gap: 0.75rem; } .ds-cart-btn { position: relative; } .ds-cart-badge { position: absolute; top: -0.25rem; right: -0.25rem; display: flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); font-size: 0.75rem; font-weight: 600; animation: pulseBadge 1.5s ease-in-out infinite; } @keyframes pulseBadge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Hand-Stitched Sanctuary",
+    "overview": "Doceiro's visual language is a love letter to the quiet joy of handmade things. It draws from cottagecore's reverence for the domestic and artisanal, and kawaii's tender celebration of softness — but stripped of cloying excess. The result feels like a well-loved sketchbook: paper textures, imperfect edges, colors that recall dried flowers and morning light. Every surface breathes. Nothing shouts.\n\nThe system is built on restraint. A single primary accent (dusty rose) carries all interactive weight. Secondary (sage green) and accent (butter yellow) exist only to vary badge states and illustrative moments. Neutrals are warm, yellow-leaning creams — never sterile gray. The radius is generous (14px base) because sharp corners feel industrial; roundness feels human. Shadows are layered, paper-thin, never dramatic — they suggest a sheet lifted by breath, not a card floating in void.\n\nMotion is present but polite: 200–300ms easings with a gentle overshoot on entrance (cubic-bezier(0.22, 1, 0.36, 1)), standard ease-out on exit. Reduced motion is respected globally.",
+    "keyCharacteristics": [
+      "Warm, yellow-leaning neutral palette (butter cream, blush, parchment)",
+      "Single primary accent (dusty rose) — used sparingly, deliberately",
+      "Generous 14px base radius (\"coquette radius\") on all containers",
+      "Layered paper-shadow vocabulary (ambient + directional + inset highlight)",
+      "Lora italic for display/headlines (romantic, editorial); Quicksand for UI (friendly, legible)",
+      "Subtle paper-grain body background (SVG noise, 3% opacity)",
+      "Animations breathe: fade-slide-up entrance, shimmer skeletons, gentle pulse on badge counts",
+      "Focus rings are primary-colored, 3px offset — visible, never aggressive"
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "Primary accent (Dusty Rose) appears on ≤10% of any viewport. It marks the *next action*, not decoration. If a screen has a primary button, it has no primary links, no primary badges, no primary borders elsewhere.", "section": "colors" },
+      { "name": "The Warmth Mandate", "body": "No neutral token may have a blue or green hue shift. All grays lean yellow (85–90° hue). This includes borders, muted surfaces, and dark-mode elevations. Cool grays are rejected.", "section": "colors" },
+      { "name": "The Italic Discipline", "body": "Lora is *only* used italic, *only* for Display/Headline/Title roles. Never upright. Never for body. Quicksand is *never* italic. The pairing works because the roles are mutually exclusive.", "section": "typography" },
+      { "name": "The Breathing Room Rule", "body": "No content touches a container edge without at least 16px (spacing-4) padding. Cards use 24px (spacing-6). Sheets use 24px. Grids use 24px gap. Density is a choice, not an accident.", "section": "layout" },
+      { "name": "The Flat-By-Default Rule", "body": "Surfaces are flat at rest. Shadows appear only as a response to state (hover, elevation, focus) or to distinguish overlapping layers (sheet over page). No persistent drop shadows on static content.", "section": "elevation" },
+      { "name": "The Inset Highlight Rule", "body": "Every light-mode elevated surface carries `inset 0 1px 0 oklch(1 0 0 / 0.6)` — a paper-thin top catch light. It is the signature of the system. Dark mode omits it.", "section": "elevation" },
+      { "name": "The Single Radius Rule", "body": "One base radius (14px) governs the entire system. Variants are derived by subtraction (tabs: -4px) or maximization (badges: full). No independent radius tokens.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do use Dusty Rose (primary) for exactly one primary action per viewport — the \"next step\" button.",
+      "Do apply the 14px base radius to every container, button, input, sheet, card, tab trigger (derived).",
+      "Do layer shadows: ambient + directional + inset highlight on light mode cards.",
+      "Do use Lora italic for all Display/Headline/Title roles; Quicksand for everything else.",
+      "Do keep neutrals warm (85–90° hue) in both light and dark modes.",
+      "Do stagger product card entrances (50ms × index) for collection grids.",
+      "Do animate hover states: lift (translateY), shadow deepen, brightness shift — all 200–300ms.",
+      "Do respect `prefers-reduced-motion`: disable bounces/pulses, keep fades/slides.",
+      "Do use semantic badge variants (new/popular/limited) — never arbitrary colors.",
+      "Do provide focus-visible rings (3px primary/45%) on all interactive elements."
+    ],
+    "donts": [
+      "Don't use primary accent for decorative elements, borders, dividers, or secondary actions.",
+      "Don't introduce cool grays (blue/green hue) in any token — neutrals must stay warm.",
+      "Don't use Lora upright or for body copy; don't use Quicksand italic.",
+      "Don't create custom radius values — derive from `--radius` or use `rounded-full` for badges only.",
+      "Don't use persistent drop shadows on static content — shadows are state-responsive.",
+      "Don't exceed 4 columns in product grid; don't reduce gap below 24px.",
+      "Don't use pure black (#000) or pure white (#fff) — use Ink and Parchment tokens.",
+      "Don't skip the inset highlight on light-mode elevated surfaces — it's the system signature.",
+      "Don't use badge colors outside the three semantic variants (+ sold).",
+      "Don't hardcode pixel values in components — use spacing scale tokens (4, 8, 12, 16, 20, 24, 32, 40, 48, 64)."
+    ]
+  }
+}

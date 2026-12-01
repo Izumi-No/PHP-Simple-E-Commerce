@@ -67,6 +67,8 @@ final class PostgresTagsRepository implements ITagsRepository
             'id' => $row['id'],
             'name' => $row['name'],
             'shop' => $row['shop_id'],
+            'created_at' => $row['created_at'] ?? null,
+            'updated_at' => $row['updated_at'] ?? null,
         ]);
     }
 }

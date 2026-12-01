@@ -41,7 +41,7 @@ final class CollectableListsController extends Controller
             if (is_array($list)) {
                 throw new \RuntimeException('Failed to create list');
             }
-            $this->listsRepository->save($list);
+            $list = $this->listsRepository->save($list);
         }
         return $list;
     }
@@ -185,9 +185,10 @@ final class CollectableListsController extends Controller
             return $this->response(['error' => 'Collectable not found'], 404);
         }
 
+        $variantId = $dto->variant_id !== null && $dto->variant_id !== '' ? $dto->variant_id : null;
         $variant = null;
-        if ($dto->variant_id !== '') {
-            $variant = $this->variantsRepository->findById($dto->variant_id);
+        if ($variantId !== null) {
+            $variant = $this->variantsRepository->findById($variantId);
             if ($variant === null || $variant->collectable_id !== $dto->collectable_id) {
                 return $this->response(['error' => 'Variant not found for this collectable'], 404);
             }
@@ -195,7 +196,7 @@ final class CollectableListsController extends Controller
 
         $list = $this->getOrCreateList($user->id, $type);
 
-        $existing = $this->itemsRepository->findByListAndCollectableAndVariant($list->id, $dto->collectable_id, $dto->variant_id ?: null);
+        $existing = $this->itemsRepository->findByListAndCollectableAndVariant($list->id, $dto->collectable_id, $variantId);
         if ($existing !== null) {
             $newQuantity = $existing->quantity + $dto->quantity;
             $errors = $existing->update(['quantity' => $newQuantity]);
@@ -212,7 +213,7 @@ final class CollectableListsController extends Controller
         $item = CollectableListItem::create([
             'list_id' => $list->id,
             'collectable_id' => $dto->collectable_id,
-            'variant_id' => $dto->variant_id ?: null,
+            'variant_id' => $variantId,
             'quantity' => $dto->quantity,
         ]);
 
@@ -220,7 +221,7 @@ final class CollectableListsController extends Controller
             return $this->response(['errors' => self::mapErrors($item)], 422);
         }
 
-        $this->itemsRepository->save($item);
+        $item = $this->itemsRepository->save($item);
 
         return $this->response([
             'message' => 'Item added to ' . $type,
@@ -263,7 +264,11 @@ final class CollectableListsController extends Controller
 
         $updateData = [];
         if (isset($data['quantity'])) $updateData['quantity'] = $data['quantity'];
-        if (isset($data['variant_id'])) $updateData['variant_id'] = $data['variant_id'] ?: null;
+        if (array_key_exists('variant_id', $data)) $updateData['variant_id'] = $data['variant_id'] ?: null;
+
+        if ($updateData === []) {
+            return $this->response(['error' => 'No fields to update'], 400);
+        }
 
         $errors = $item->update($updateData);
         if ($errors !== []) {

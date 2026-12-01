@@ -64,7 +64,7 @@ final class CollectablesController extends Controller
             return $this->response(['errors' => self::mapErrors($collectable)], 422);
         }
 
-        $this->repository->save($collectable);
+        $collectable = $this->repository->save($collectable);
 
         $variants = $this->variantsRepository->findByCollectable($collectable->id);
         $tags = $this->collectableTagsRepository->findByCollectable($collectable->id);
@@ -162,7 +162,13 @@ final class CollectablesController extends Controller
         if (isset($data['description'])) $updateData['description'] = $data['description'];
         if (isset($data['images'])) $updateData['images'] = $data['images'];
         if (isset($data['price'])) $updateData['price'] = $data['price'];
-        if (isset($data['collection_id'])) $updateData['collection_id'] = $data['collection_id'];
+        if (array_key_exists('collection_id', $data)) {
+            $updateData['collection_id'] = $data['collection_id'] ?: null;
+        }
+
+        if ($updateData === []) {
+            return $this->response(['error' => 'No fields to update'], 400);
+        }
 
         $errors = $collectable->update($updateData);
 

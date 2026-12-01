@@ -85,7 +85,7 @@ final class ImpressionsController extends Controller
             return $this->response(['errors' => self::mapErrors($impression)], 422);
         }
 
-        $this->repository->save($impression);
+        $impression = $this->repository->save($impression);
 
         return $this->response([
             'message' => 'Impression created successfully',
@@ -223,8 +223,12 @@ final class ImpressionsController extends Controller
 
         $updateData = [];
         if (isset($data['rating'])) $updateData['rating'] = $data['rating'];
-        if (isset($data['content'])) $updateData['content'] = $data['content'];
+        if (array_key_exists('content', $data)) $updateData['content'] = $data['content'] ?: null;
         if (isset($data['images'])) $updateData['images'] = $data['images'];
+
+        if ($updateData === []) {
+            return $this->response(['error' => 'No fields to update'], 400);
+        }
 
         $errors = $impression->update($updateData);
 

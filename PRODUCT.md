@@ -8,87 +8,96 @@ web
 
 ## Stack
 
-React + TypeScript (Vite)
+PHP backend API (Symfony components, custom router, PostgreSQL via Phinx migrations). Frontend is separate or not yet built.
 
 ## Users
 
-**Primary:** Collectors buying and selling collectibles (trading cards, figures, comics, memorabilia, etc.).
-**Situation:** Looking for specific variants, conditions, and grades; building curated collections; tracking value over time.
-**Job:** Discover, evaluate, purchase, and organize collectibles with confidence in authenticity and condition.
-
-**Secondary:** Shop owners/creators who specialize in collectibles and need structured listings with variants, grades, and collection grouping.
+**Primary:** Buyers browsing and purchasing collectable items from independent shops.
+**Secondary:** Shop owners (sellers) managing their inventory, tags, and viewing impressions.
+Both audiences are served by the same marketplace platform.
 
 ## Product Purpose
 
-A collectibles-focused marketplace where structured data (variants, grades, collections, impressions) replaces generic product listings. Collectors can search by precise attributes, track collections, and share impressions; sellers list with collectible-native metadata.
-
-Success means: collectors complete purchases with high confidence; sellers list faster with structured templates; repeat visit rate exceeds generic marketplaces.
+A two-sided marketplace for collectable items where:
+- Users can register/authenticate via password or OpenID Connect (Google, GitHub, etc.)
+- Users can own at most one shop to sell collectables
+- Shops organize items with custom tags
+- Buyers leave impressions (reviews with ratings 1-5 and images) on collectables
+- Buyers maintain a Cart and Wishlist (CollectableList with type Cart/Wishlist)
+- Success means facilitating discovery, trust (via impressions), and transactions between buyers and sellers
 
 ## Positioning
 
-The only marketplace where **collectible identity is structured data, not free-text**. Variants, grades, print runs, and collection membership are first-class fields — enabling filtered search, collection completion tracking, and condition-based pricing that generic platforms cannot replicate.
+A collectibles-focused marketplace with:
+- **Shop-centric model**: Each user owns at most one shop; shops are first-class entities with banners, tags, and collectables
+- **Community trust layer**: Impressions (reviews + ratings + images) are core to the collectable experience
+- **Multi-provider auth flexibility**: Password + OpenID Connect without coupling User to a specific provider
+- **Structured categorization**: Shop-scoped tags for organizing collectables within each shop
 
 ## Operating Context
 
-- **Buyer workflow:** Browse collections → filter by variant/grade/condition → read impressions → purchase → add to personal collection tracker
-- **Seller workflow:** Create shop → define tags → list collectibles with variant/grade/collection → manage orders
-- **Data model:** Collections → Collectables → Variants (with grade/condition) → Impressions (ratings, photos, notes)
-- **Auth:** Session-based cookie auth; shop ownership tied to user identity
-- **API:** RESTful JSON API with OpenAPI spec at `/openapi.json`, Swagger UI at `/docs`
+- API-only backend; frontend consumes REST endpoints
+- PostgreSQL database with Phinx migrations
+- Dockerized deployment (Dockerfile, nginx config)
+- Test suite with PHPUnit (unit tests for models, controllers, repositories)
+- Domain-driven structure: DTOs, Models, Repositories, Routes, Controllers
 
 ## Capabilities and Constraints
 
-**Confirmed backend capabilities:**
-- Collections (top-level grouping, e.g., "Pokémon Base Set")
-- Collectables (individual items within a collection, e.g., "Charizard Holo")
-- Variants (specific printings/grades: "1st Edition PSA 10", "Unlimited PSA 9")
-- Collectable Lists (user-curated want lists, have lists, trade lists)
-- Impressions (community ratings, photos, written notes on variants)
-- Shops (seller storefronts with custom tags)
-- Tags (shop-scoped categorization)
-- Auth (register, login, session, temp users)
+**Confirmed functionality:**
+- User registration, login, session management (multi-session support)
+- Shop creation (one per user), banner, tags management
+- Collectable CRUD (name, description, images[], price, tags)
+- Tag management per shop (unique names within shop)
+- Impressions: create, read (rating 1-5, content, images, one per user per collectable)
+- CollectableList: Cart (with quantity) and Wishlist (quantity=1), one of each per user
+- CollectableListItems with quantity and variant support
+
+**Terminology (must preserve):**
+- Collectable (not Product/Item)
+- Shop (not Store/Vendor)
+- Impression (not Review)
+- Tag (shop-scoped)
+- CollectableList (Cart | Wishlist)
+- CollectableVariant (variants of a collectable)
 
 **Constraints:**
-- Backend is PHP (custom router, CakePHP database, Phinx migrations)
-- No GraphQL — REST only
-- Session auth via HttpOnly cookies (CSRF considerations for frontend)
-- CORS currently allows all origins (`*`) with credentials
-- No real-time (WebSockets) — polling or SWR for updates
-- Image storage: URLs only (external CDN or object storage assumed)
-
-**Undecided:**
-- Payment integration (Stripe? Mercado Pago? manual?)
-- Shipping/fulfillment model
-- Search backend (PostgreSQL full-text? Meilisearch? Algolia?)
-- Image upload handling (direct to S3? backend proxy?)
+- Price cannot be negative
+- Rating must be 1-5
+- One shop per user
+- One impression per user per collectable
+- Unique tag name per shop
+- Unique collectable+tag combination
+- Unique list+collectable combination
 
 ## Brand Commitments
 
-**Name:** Not yet decided (project codename: "Izumi Backend")
-**Voice:** Precise, collector-native, trustworthy — speaks the language of grades, variants, and print runs
-**Assets:** None yet (no logo, no brand guidelines)
+None explicitly established in codebase. Project name "izumi/backend" from composer.json.
 
 ## Evidence on Hand
 
-- **Backend API:** Fully implemented with OpenAPI spec (`/openapi.json`)
-- **Database schema:** 11 migrations defining all entities
-- **Test coverage:** Unit tests for all models, repositories, controllers
-- **Documentation:** `backend/docs/entities.md` describes data model
-- **No frontend exists** — greenfield build
-- **No real content, testimonials, or case studies** — future work must not fabricate
+- Database migrations (`db/migrations/`) defining full schema
+- Entity documentation (`docs/entities.md`) with relationships and rules
+- DTOs for all domain objects (request/response)
+- Repository interfaces with in-memory and Postgres implementations
+- Route definitions for all resources
+- Unit tests covering models, controllers, repositories
+
+**Absences (must not fabricate):**
+- No frontend code or design system
+- No branding assets (logo, colors, typography)
+- No pricing/commission model documented
+- No transaction/payment flow implemented
+- No search/filter endpoints yet
 
 ## Product Principles
 
-1. **Structured over generic** — Every field serves a collector's mental model; no "description" catch-all where a variant/grade/print-run field belongs.
-2. **Trust through transparency** — Impressions (community photos, grades, notes) are visible, filterable, and attributable.
-3. **Collection-first navigation** — Collectors think in sets; the UI reflects set completion, variant galleries, and checklists.
-4. **Seller efficiency** — Listing a variant auto-inherits collectable/collection metadata; tags are shop-scoped for niche control.
-5. **No dark patterns** — No fake urgency, hidden fees, or algorithmic manipulation of visibility.
+1. **Trust through transparency**: Impressions with ratings, content, and images build buyer confidence in collectables
+2. **Seller autonomy within structure**: Shop owners control their tags, collectables, and presentation within a consistent marketplace framework
+3. **Auth flexibility without fragmentation**: Multiple identity providers, one User entity, clean separation of auth from domain
+4. **Collectables as first-class citizens**: Rich metadata (variants, tags, impressions, lists) makes each collectable discoverable and evaluable
+5. **Cart and Wishlist as distinct intents**: Separate list types with different semantics (quantity vs. desire) reflect real shopping behavior
 
 ## Accessibility & Inclusion
 
-- WCAG 2.1 AA target
-- Keyboard-navigable collection grids and variant selectors
-- Screen-reader announcements for filter state changes
-- Color-blind safe grade/condition badges (not color-only)
-- High-contrast mode for low-light collecting environments
+No product-specific requirements established. As an API backend, accessibility applies to the consuming frontend.

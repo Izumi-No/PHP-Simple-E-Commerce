@@ -14,6 +14,8 @@ final class Shop extends Model
         public ?string $banner,
         public string $owner,
         string $id = '',
+        public ?string $created_at = null,
+        public ?string $updated_at = null,
     ) {
         parent::__construct($id);
     }
@@ -34,15 +36,24 @@ final class Shop extends Model
             return $errors;
         }
 
-        return new self($name, $banner, $owner);
+        $now = date('Y-m-d H:i:s');
+
+        return new self($name, $banner, $owner, '', $now, $now);
     }
 
     /**
-     * @param array{id: string, name: string, banner: ?string, owner: string} $data
+     * @param array{id: string, name: string, banner: ?string, owner: string, created_at?: ?string, updated_at?: ?string} $data
      */
     public static function fromArray(array $data): self
     {
-        return new self($data['name'], $data['banner'] ?? null, $data['owner'], $data['id']);
+        return new self(
+            $data['name'],
+            $data['banner'] ?? null,
+            $data['owner'],
+            $data['id'],
+            $data['created_at'] ?? null,
+            $data['updated_at'] ?? null,
+        );
     }
 
     /**
@@ -61,12 +72,13 @@ final class Shop extends Model
 
         $this->name = $name;
         $this->banner = $banner;
+        $this->updated_at = date('Y-m-d H:i:s');
 
         return [];
     }
 
     /**
-     * @return array{id: string, name: string, banner: ?string, owner: string}
+     * @return array{id: string, name: string, banner: ?string, owner: string, created_at: ?string, updated_at: ?string}
      */
     public function toArray(): array
     {
@@ -75,6 +87,8 @@ final class Shop extends Model
             'name' => $this->name,
             'banner' => $this->banner,
             'owner' => $this->owner,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 

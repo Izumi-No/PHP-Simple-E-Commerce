@@ -16,6 +16,8 @@ return function (Router $router, ShopsController $shopsController): void {
 
     $router->delete('/shops/{shopId}', [$shopsController, 'delete']);
 
+    $router->get('/shops/{shopId}/tags', [$shopsController, 'getTags']);
+
     $router->post('/shops/{shopId}/tags', [$shopsController, 'createTag']);
 
     $router->delete('/shops/{shopId}/tags/{tagId}', [$shopsController, 'deleteTag']);

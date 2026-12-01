@@ -15,7 +15,7 @@ final readonly class CollectableRequestDTO extends DTO
         public string $shop_id,
 
         #[ApiProperty(description: 'Collection ID (optional)', example: 'uuid')]
-        public string $collection_id = '',
+        public ?string $collection_id = null,
 
         #[ApiProperty(description: 'Collectable name', example: 'Charizard Holo')]
         #[MinLength(1)]

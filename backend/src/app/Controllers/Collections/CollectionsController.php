@@ -55,7 +55,7 @@ final class CollectionsController extends Controller
             return $this->response(['errors' => self::mapErrors($collection)], 422);
         }
 
-        $this->repository->save($collection);
+        $collection = $this->repository->save($collection);
 
         return $this->response([
             'message' => 'Collection created successfully',
@@ -134,6 +134,10 @@ final class CollectionsController extends Controller
         if (isset($data['image_url'])) $updateData['image_url'] = $data['image_url'];
         if (isset($data['franchise'])) $updateData['franchise'] = $data['franchise'];
         if (isset($data['release_date'])) $updateData['release_date'] = $data['release_date'];
+
+        if ($updateData === []) {
+            return $this->response(['error' => 'No fields to update'], 400);
+        }
 
         $errors = $collection->update($updateData);
 

@@ -1,0 +1,13 @@
+export { HomePage } from "./home";
+export { ProductDetailPage } from "./product-detail";
+export { WishlistPage } from "./wishlist";
+export { ShopCreatePage } from "./shop-create";
+export { DashboardPage } from "./dashboard";
+export { CollectablesDashboardPage } from "./dashboard/collectables";
+export { CollectableFormPage } from "./dashboard/collectable-form";
+export { TagsDashboardPage } from "./dashboard/tags";
+export { SettingsDashboardPage } from "./dashboard/settings";
+export { ShopStorefrontPage } from "./shop-storefront";
+export { AdminDashboardPage } from "./admin";
+export { RegisterPage } from "./register";
+export { LoginPage } from "./login";

@@ -95,6 +95,11 @@ final class AuthController extends Controller
             return $this->response(['errors' => self::mapErrors($tempUser)], 422);
         }
 
+        $existingTemp = $this->tempUsers->findByEmail($dto->email);
+        if ($existingTemp !== null) {
+            $this->tempUsers->delete($existingTemp->id);
+        }
+
         $this->tempUsers->save($tempUser);
 
         return $this->response([
@@ -172,8 +177,11 @@ final class AuthController extends Controller
 
         $session = $this->createSession($user->id);
         $cookie = $this->buildSetCookieHeader($session->id, true);
+        $shop = $this->shops->findByOwner($user->id);
+        $data = $user->toArray();
+        $data['shop_id'] = $shop?->id ?? null;
 
-        return $this->response(['message' => 'User verified and session created', 'data' => $user->toArray()], 200, [
+        return $this->response(['message' => 'User verified and session created', 'data' => $data], 200, [
             'Set-Cookie' => $cookie,
         ]);
     }
@@ -214,8 +222,11 @@ final class AuthController extends Controller
 
         $session = $this->createSession($user->id);
         $cookie = $this->buildSetCookieHeader($session->id, true);
+        $shop = $this->shops->findByOwner($user->id);
+        $data = $user->toArray();
+        $data['shop_id'] = $shop?->id ?? null;
 
-        return $this->response(['message' => 'Login successful', 'data' => $user->toArray()], 200, [
+        return $this->response(['message' => 'Login successful', 'data' => $data], 200, [
             'Set-Cookie' => $cookie,
         ]);
     }
