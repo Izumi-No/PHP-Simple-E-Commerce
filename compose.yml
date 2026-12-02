@@ -28,6 +28,11 @@ services:
         environment:
             DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres
             REDIS_URL: redis://redis:6379
+            ABACATE_PAY_API_KEY: ${ABACATE_PAY_API_KEY:-}
+            ABACATE_PAY_BASE_URL: ${ABACATE_PAY_BASE_URL:-https://api.abacatepay.com/v2}
+            ABACATE_PAY_WEBHOOK_SECRET: ${ABACATE_PAY_WEBHOOK_SECRET:-}
+            ABACATE_PAY_DEV_MODE: ${ABACATE_PAY_DEV_MODE:-false}
+            SHIPPING_FREE_THRESHOLD: ${SHIPPING_FREE_THRESHOLD:-199}
         depends_on:
             - postgres
             - redis

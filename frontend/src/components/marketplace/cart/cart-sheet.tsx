@@ -11,7 +11,6 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
-import { toast } from "@/hooks/use-toast";
 import { formatCurrency } from "@/lib/utils";
 import { Heart, ShoppingBag, Trash2, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -234,15 +233,12 @@ export function CartSheet() {
 					<Button
 						size="lg"
 						className="w-full"
-						onClick={() => {
-							toast({
-								title: "Em breve! 💕",
-								description: "O checkout está sendo preparado com carinho.",
-							});
-						}}
+						asChild
 					>
-						<ShoppingBag className="h-4 w-4 mr-2" aria-hidden="true" />
-						Finalizar compra
+						<Link to="/checkout" onClick={() => setIsOpen(false)}>
+							<ShoppingBag className="h-4 w-4 mr-2" aria-hidden="true" />
+							Finalizar compra
+						</Link>
 					</Button>
 
 					<Button

@@ -19,16 +19,19 @@ return function (
 
     $router->post(
         '/collectables/{collectableId}/variants',
-        [$variantsController, 'create']
+        [$variantsController, 'create'],
+        protected: true
     );
 
     $router->put(
         '/collectable-variants/{id}',
-        [$variantsController, 'update']
+        [$variantsController, 'update'],
+        protected: true
     );
 
     $router->delete(
         '/collectable-variants/{id}',
-        [$variantsController, 'delete']
+        [$variantsController, 'delete'],
+        protected: true
     );
 };

@@ -261,6 +261,67 @@ final class RouterTest extends TestCase
         self::assertSame(404, $response->status);
     }
 
+    public function testProtectedRouteReturns401WhenGuardReturnsNull(): void
+    {
+        $router = new Router();
+        $router->setAuthGuard(static fn (): null => null);
+
+        $handlerCalled = false;
+        $router->post('/products', function () use (&$handlerCalled): Response {
+            $handlerCalled = true;
+            return new Response(['created' => true], 201);
+        }, protected: true);
+
+        $response = $router->dispatch('POST', '/products');
+
+        self::assertSame(401, $response->status);
+        self::assertSame(['error' => 'Not authenticated'], $response->body);
+        self::assertFalse($handlerCalled);
+    }
+
+    public function testProtectedRouteFailsClosedWhenNoGuardIsSet(): void
+    {
+        $router = new Router();
+
+        $router->delete('/products/{id}', function (): Response {
+            return new Response(['deleted' => true]);
+        }, protected: true);
+
+        $response = $router->dispatch('DELETE', '/products/123');
+
+        self::assertSame(401, $response->status);
+        self::assertSame(['error' => 'Not authenticated'], $response->body);
+    }
+
+    public function testProtectedRouteDispatchesWhenGuardReturnsUser(): void
+    {
+        $router = new Router();
+        $router->setAuthGuard(static fn (): object => new \stdClass());
+
+        $router->post('/products', function (): Response {
+            return new Response(['created' => true], 201);
+        }, protected: true);
+
+        $response = $router->dispatch('POST', '/products');
+
+        self::assertSame(201, $response->status);
+        self::assertSame(['created' => true], $response->body);
+    }
+
+    public function testPublicRouteDoesNotRequireGuard(): void
+    {
+        $router = new Router();
+
+        $router->get('/products', function (): Response {
+            return new Response(['ok' => true]);
+        });
+
+        $response = $router->dispatch('GET', '/products');
+
+        self::assertSame(200, $response->status);
+        self::assertSame(['ok' => true], $response->body);
+    }
+
     public function testHandlerMustReturnResponse(): void
     {
         $router = new Router();

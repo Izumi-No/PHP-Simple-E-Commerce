@@ -9,46 +9,55 @@ return function (
 ): void {
     $router->get(
         '/cart',
-        [$listsController, 'getCart']
+        [$listsController, 'getCart'],
+        protected: true
     );
 
     $router->get(
         '/wishlist',
-        [$listsController, 'getWishlist']
+        [$listsController, 'getWishlist'],
+        protected: true
     );
 
     $router->post(
         '/cart/items',
-        [$listsController, 'addToCart']
+        [$listsController, 'addToCart'],
+        protected: true
     );
 
     $router->post(
         '/wishlist/items',
-        [$listsController, 'addToWishlist']
+        [$listsController, 'addToWishlist'],
+        protected: true
     );
 
     $router->put(
         '/cart/items/{itemId}',
-        [$listsController, 'updateCartItem']
+        [$listsController, 'updateCartItem'],
+        protected: true
     );
 
     $router->put(
         '/wishlist/items/{itemId}',
-        [$listsController, 'updateWishlistItem']
+        [$listsController, 'updateWishlistItem'],
+        protected: true
     );
 
     $router->delete(
         '/cart/items/{itemId}',
-        [$listsController, 'removeFromCart']
+        [$listsController, 'removeFromCart'],
+        protected: true
     );
 
     $router->delete(
         '/wishlist/items/{itemId}',
-        [$listsController, 'removeFromWishlist']
+        [$listsController, 'removeFromWishlist'],
+        protected: true
     );
 
     $router->delete(
         '/cart',
-        [$listsController, 'clearCart']
+        [$listsController, 'clearCart'],
+        protected: true
     );
 };

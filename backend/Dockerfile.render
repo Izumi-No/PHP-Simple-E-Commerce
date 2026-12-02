@@ -1,0 +1,44 @@
+# Production image for Render (self-contained: code + vendor are baked in,
+# unlike the local compose image which mounts ./backend as a volume).
+FROM php:8.5-fpm-alpine
+
+RUN apk add --no-cache \
+    nginx \
+    git \
+    unzip \
+    bash \
+    curl
+
+COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+
+RUN install-php-extensions \
+    pdo \
+    pdo_pgsql \
+    uuid \
+    opcache \
+    curl
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/backend
+
+# Install dependencies first so this layer is cached across code changes.
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
+
+COPY . .
+RUN composer dump-autoload --optimize --no-dev
+
+COPY configs/nginx.render.conf /etc/nginx/nginx.conf.template
+COPY docker/php.ini /usr/local/etc/php/conf.d/99-doceiro.ini
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+# Drop build-time tools from the final image.
+RUN apk del git unzip bash || true
+
+ENV APP_ENV=production
+ENV PORT=10000
+EXPOSE 10000
+
+CMD ["/usr/local/bin/entrypoint.sh"]

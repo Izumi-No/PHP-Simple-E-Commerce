@@ -30,6 +30,21 @@ function postgresUriToDsn(string $uri): array
         $database
     );
 
+    /**
+     * Managed Postgres (Neon, Render, RDS, Supabase...) exposes SSL through the
+     * connection string query, e.g. `?sslmode=require`. libpq only understands a
+     * fixed set of keywords, so we forward only the ones PHP's PDO driver knows.
+     */
+    $query = [];
+    if (isset($parsed['query'])) {
+        parse_str($parsed['query'], $query);
+    }
+
+    $sslmode = $query['sslmode'] ?? null;
+    if (is_string($sslmode) && $sslmode !== '') {
+        $dsn .= ';sslmode=' . $sslmode;
+    }
+
     return [
         'dsn' => $dsn,
         'user' => urldecode($user),

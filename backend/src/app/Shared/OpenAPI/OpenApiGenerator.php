@@ -17,7 +17,8 @@ final class OpenApiGenerator
      * @param list<array{
      *     method: string,
      *     path: string,
-     *     handler: callable
+     *     handler: callable,
+     *     protected?: bool
      * }> $routes
      */
     public function generate(array $routes): array
@@ -93,6 +94,7 @@ final class OpenApiGenerator
                 'summary' => $operation->summary,
                 'tags' => $operation->tags,
                 ...$requestBody,
+                ...(($route['protected'] ?? false) ? ['security' => [['cookieAuth' => []]]] : []),
                 'responses' => (object) $responses,
             ];
         }
@@ -106,6 +108,13 @@ final class OpenApiGenerator
             'paths' => (object) $paths,
             'components' => [
                 'schemas' => (object) $this->namedSchemas($this->schemas->all()),
+                'securitySchemes' => (object) [
+                    'cookieAuth' => [
+                        'type' => 'apiKey',
+                        'in' => 'cookie',
+                        'name' => 'session_id',
+                    ],
+                ],
             ],
         ];
     }

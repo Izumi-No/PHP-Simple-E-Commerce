@@ -14,11 +14,13 @@ return function (
 
     $router->post(
         '/collectables/{collectableId}/tags',
-        [$collectableTagsController, 'attachTag']
+        [$collectableTagsController, 'attachTag'],
+        protected: true
     );
 
     $router->delete(
         '/collectables/{collectableId}/tags/{tagId}',
-        [$collectableTagsController, 'detachTag']
+        [$collectableTagsController, 'detachTag'],
+        protected: true
     );
 };

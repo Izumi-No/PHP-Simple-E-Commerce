@@ -7,44 +7,66 @@ final class Router
     /** @var array<int, array{
      *     method: string,
      *     path: string,
-     *     handler: callable
+     *     handler: callable,
+     *     protected: bool
      * }>
      */
     private array $routes = [];
 
-    public function get(string $path, callable $handler): void
+    /**
+     * Guard used for protected routes. Must return the authenticated
+     * user (or any truthy value) when the request is authenticated,
+     * or null otherwise.
+     *
+     * @var ?\Closure(): mixed
+     */
+    private ?\Closure $authGuard = null;
+
+    /**
+     * Sets the guard that decides whether a request is authenticated.
+     * Protected routes are denied (401) when no guard is set, so a
+     * missing guard fails closed instead of leaving routes public.
+     */
+    public function setAuthGuard(\Closure $authGuard): void
     {
-        $this->add('GET', $path, $handler);
+        $this->authGuard = $authGuard;
     }
 
-    public function post(string $path, callable $handler): void
+    public function get(string $path, callable $handler, bool $protected = false): void
     {
-        $this->add('POST', $path, $handler);
+        $this->add('GET', $path, $handler, $protected);
     }
 
-    public function put(string $path, callable $handler): void
+    public function post(string $path, callable $handler, bool $protected = false): void
     {
-        $this->add('PUT', $path, $handler);
+        $this->add('POST', $path, $handler, $protected);
     }
 
-    public function delete(string $path, callable $handler): void
+    public function put(string $path, callable $handler, bool $protected = false): void
     {
-        $this->add('DELETE', $path, $handler);
+        $this->add('PUT', $path, $handler, $protected);
+    }
+
+    public function delete(string $path, callable $handler, bool $protected = false): void
+    {
+        $this->add('DELETE', $path, $handler, $protected);
     }
 
     private function add(
         string $method,
         string $path,
-        callable $handler
+        callable $handler,
+        bool $protected = false
     ): void {
         $this->routes[] = [
             'method' => $method,
             'path' => $path,
             'handler' => $handler,
+            'protected' => $protected,
         ];
     }
 
-    /** @return array<int, array{method: string, path: string, handler: callable}> */
+    /** @return array<int, array{method: string, path: string, handler: callable, protected: bool}> */
     public function routes(): array
     {
         return $this->routes;
@@ -72,6 +94,17 @@ final class Router
 
             if ($parameters === null) {
                 continue;
+            }
+
+            if ($route['protected']) {
+                $user = $this->authGuard !== null ? ($this->authGuard)() : null;
+
+                if ($user === null) {
+                    return new Response(
+                        ['error' => 'Not authenticated'],
+                        401
+                    );
+                }
             }
 
             $request = new Request(

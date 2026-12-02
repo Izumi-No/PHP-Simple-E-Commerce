@@ -19,21 +19,25 @@ return function (
 
     $router->get(
         '/collectables/{collectableId}/impressions/mine',
-        [$impressionsController, 'getMine']
+        [$impressionsController, 'getMine'],
+        protected: true
     );
 
     $router->post(
         '/collectables/{collectableId}/impressions',
-        [$impressionsController, 'create']
+        [$impressionsController, 'create'],
+        protected: true
     );
 
     $router->put(
         '/impressions/{id}',
-        [$impressionsController, 'update']
+        [$impressionsController, 'update'],
+        protected: true
     );
 
     $router->delete(
         '/impressions/{id}',
-        [$impressionsController, 'delete']
+        [$impressionsController, 'delete'],
+        protected: true
     );
 };

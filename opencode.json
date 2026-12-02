@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "abacatepay": {
+        "type": "remote",
+        "url": "https://mcp.abacatepay.com/mcp",
+        "headers": {
+          "Authorization": "Bearer {env:ABACATE_PAY_API_KEY}"
+        }
+      }
+    }
+  },
+  "skills": [
+    "skills"
+  ]
+}

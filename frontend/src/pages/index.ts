@@ -1,6 +1,7 @@
 export { HomePage } from "./home";
 export { ProductDetailPage } from "./product-detail";
 export { WishlistPage } from "./wishlist";
+export { CheckoutPage } from "./checkout";
 export { ShopCreatePage } from "./shop-create";
 export { DashboardPage } from "./dashboard";
 export { CollectablesDashboardPage } from "./dashboard/collectables";

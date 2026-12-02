@@ -19,16 +19,19 @@ return function (
 
     $router->post(
         '/products',
-        [$productsController, 'create']
+        [$productsController, 'create'],
+        protected: true
     );
 
     $router->put(
         '/products/{id}',
-        [$productsController, 'update']
+        [$productsController, 'update'],
+        protected: true
     );
 
     $router->delete(
         '/products/{id}',
-        [$productsController, 'delete']
+        [$productsController, 'delete'],
+        protected: true
     );
 };

@@ -1,9 +1,21 @@
 import axios from "axios";
 
-const API_URL =
+/**
+ * Accepts a full URL (https://api.example.com) or a bare host (api.example.com),
+ * so Render's `fromService: { property: host }` can be used as-is.
+ */
+function normalizeApiUrl(raw: string): string {
+	if (/^https?:\/\//i.test(raw)) {
+		return raw.replace(/\/+$/, "");
+	}
+	return `https://${raw.replace(/^\/+|\/+$/g, "")}`;
+}
+
+const API_URL = normalizeApiUrl(
 	import.meta.env.VITE_API_URL ||
-	(typeof process !== "undefined" && process.env?.API_URL) ||
-	"http://localhost:8080";
+		(typeof process !== "undefined" && process.env?.API_URL) ||
+		"http://localhost:8080",
+);
 
 export const api = axios.create({
 	baseURL: API_URL,
@@ -100,10 +112,7 @@ export async function updateProduct(
 	id: string,
 	data: Partial<ProductRequest>,
 ): Promise<Product> {
-	const response = await api.put<{ data: ProductDTO }>(
-		`/products/${id}`,
-		data,
-	);
+	const response = await api.put<{ data: ProductDTO }>(`/products/${id}`, data);
 	return productFromDTO(response.data.data);
 }
 
@@ -390,7 +399,9 @@ export interface CollectableVariantRequest {
 	image_url?: string;
 }
 
-export async function fetchVariantById(id: string): Promise<CollectableVariant> {
+export async function fetchVariantById(
+	id: string,
+): Promise<CollectableVariant> {
 	const response = await api.get<{ data: CollectableVariantDTO }>(
 		`/collectable-variants/${id}`,
 	);
@@ -516,7 +527,10 @@ export async function fetchCollectionById(id: string): Promise<Collection> {
 export async function createCollection(
 	data: CollectionCreateRequest,
 ): Promise<Collection> {
-	const response = await api.post<{ data: CollectionDTO }>("/collections", data);
+	const response = await api.post<{ data: CollectionDTO }>(
+		"/collections",
+		data,
+	);
 	return collectionFromDTO(response.data.data);
 }
 
@@ -693,7 +707,9 @@ export function collectableListEntryFromDTO(
 	};
 }
 
-export function collectableListFromDTO(dto: CollectableListResponseDTO): CollectableList {
+export function collectableListFromDTO(
+	dto: CollectableListResponseDTO,
+): CollectableList {
 	return {
 		id: dto.id,
 		userId: dto.user_id,
@@ -840,9 +856,7 @@ export async function fetchMyImpression(
 	}
 }
 
-export async function fetchRecentImpressions(
-	limit = 3,
-): Promise<Impression[]> {
+export async function fetchRecentImpressions(limit = 3): Promise<Impression[]> {
 	const response = await api.get<{ data: ImpressionDTO[] }>(
 		"/impressions/recent",
 		{ params: { limit } },
@@ -926,7 +940,9 @@ export interface RegisterResponse {
 	data: { id: string; email: string };
 }
 
-export async function register(data: RegisterRequest): Promise<RegisterResponse> {
+export async function register(
+	data: RegisterRequest,
+): Promise<RegisterResponse> {
 	const response = await api.post<RegisterResponse>("/auth/register", data);
 	return response.data;
 }
@@ -967,4 +983,159 @@ export async function fetchUsers(): Promise<User[]> {
 		? data
 		: ((data as any).data ?? (data as any).items ?? []);
 	return items.map(userFromDTO);
+}
+
+/* ---------- Shipping (frete simulado) ---------- */
+
+export interface ShippingQuoteItemRequest {
+	collectable_id: string;
+	variant_id?: string | null;
+	quantity: number;
+}
+
+export interface ShippingOption {
+	id: string;
+	name: string;
+	price: number;
+	prazo_dias: number;
+	prazo_label: string;
+	free: boolean;
+}
+
+export interface ShippingQuoteAddress {
+	street: string;
+	neighborhood: string;
+	city: string;
+	state: string;
+	complement: string | null;
+}
+
+export interface ShippingQuote {
+	cep: string;
+	subtotal: number;
+	weight_kg: number;
+	free_shipping_threshold: number;
+	free_shipping_applied: boolean;
+	options: ShippingOption[];
+	address: ShippingQuoteAddress | null;
+}
+
+export async function fetchShippingQuote(data: {
+	cep: string;
+	items: ShippingQuoteItemRequest[];
+}): Promise<ShippingQuote> {
+	const response = await api.post<{ data: ShippingQuote }>(
+		"/shipping/quote",
+		data,
+	);
+	return response.data.data;
+}
+
+/* ---------- Checkout (AbacatePay PIX) ---------- */
+
+export interface CheckoutCustomerRequest {
+	name: string;
+	email: string;
+	tax_id: string;
+	cellphone: string;
+}
+
+export interface CheckoutAddressRequest {
+	zip_code: string;
+	street: string;
+	number: string;
+	neighborhood: string;
+	city: string;
+	state: string;
+	complement?: string;
+}
+
+export interface CheckoutCreateRequest {
+	customer: CheckoutCustomerRequest;
+	address?: CheckoutAddressRequest | null;
+	shipping_method: string;
+}
+
+export interface CheckoutItem {
+	collectable_id: string;
+	variant_id: string | null;
+	name: string;
+	image: string | null;
+	unit_price: number;
+	quantity: number;
+}
+
+export interface CheckoutShipping {
+	method: string;
+	name: string;
+	cep: string;
+	price: number;
+	prazo_dias: number;
+	prazo_label: string;
+	address: Record<string, string> | null;
+}
+
+export interface CheckoutPix {
+	id: string;
+	br_code: string | null;
+	br_code_base64: string | null;
+	expires_at: string | null;
+	amount: number;
+	status: string | null;
+}
+
+export interface CheckoutPayment {
+	provider: string;
+	id: string | null;
+	status: string | null;
+}
+
+export type CheckoutStatus = "pending" | "paid" | "expired" | "cancelled";
+
+export interface Checkout {
+	id: string;
+	status: CheckoutStatus;
+	subtotal: number;
+	shipping_price: number;
+	total: number;
+	currency: string;
+	items: CheckoutItem[];
+	customer: Record<string, string>;
+	shipping: CheckoutShipping;
+	payment: CheckoutPayment | null;
+	pix: CheckoutPix | null;
+	paid_at: string | null;
+}
+
+export async function createCheckout(
+	data: CheckoutCreateRequest,
+): Promise<Checkout> {
+	const response = await api.post<{ data: Checkout }>("/checkout", data);
+	return response.data.data;
+}
+
+export async function fetchCheckout(id: string): Promise<Checkout> {
+	const response = await api.get<{ data: Checkout }>(`/checkout/${id}`);
+	return response.data.data;
+}
+
+export async function fetchMyCheckouts(): Promise<Checkout[]> {
+	const response = await api.get<{ data: Checkout[] }>("/checkout");
+	return response.data.data;
+}
+
+export async function simulateCheckoutPayment(id: string): Promise<Checkout> {
+	const response = await api.post<{ data: Checkout }>(
+		`/checkout/${id}/simulate-payment`,
+		{},
+	);
+	return response.data.data;
+}
+
+export async function cancelCheckout(id: string): Promise<Checkout> {
+	const response = await api.post<{ data: Checkout }>(
+		`/checkout/${id}/cancel`,
+		{},
+	);
+	return response.data.data;
 }

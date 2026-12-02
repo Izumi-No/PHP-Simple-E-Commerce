@@ -6,6 +6,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { AdminDashboardPage } from "@/pages/admin";
 import { AdminProductsPage } from "@/pages/admin-products";
 import { CatalogPage } from "@/pages/catalog";
+import { CheckoutPage } from "@/pages/checkout";
 import { DashboardPage } from "@/pages/dashboard";
 import { CollectableFormPage } from "@/pages/dashboard/collectable-form";
 import { CollectablesDashboardPage } from "@/pages/dashboard/collectables";
@@ -152,6 +153,7 @@ function AppRoutes() {
 			<Route path="/marketplace" element={<HomePage />} />
 			<Route path="/product/:id" element={<ProductDetailPage />} />
 			<Route path="/wishlist" element={<WishlistPage />} />
+			<Route path="/checkout" element={<CheckoutPage />} />
 			<Route path="/cadastro" element={<RegisterPage />} />
 			<Route path="/login" element={<LoginPage />} />
 			<Route path="/shop/create" element={<ShopCreatePage />} />

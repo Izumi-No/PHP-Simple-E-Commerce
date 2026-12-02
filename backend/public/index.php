@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use Izumi\Backend\app\Controllers\Auth\AuthController;
+use Izumi\Backend\app\Controllers\Checkout\CheckoutController;
 use Izumi\Backend\app\Controllers\CollectableLists\CollectableListsController;
 use Izumi\Backend\app\Controllers\Collectables\CollectablesController;
 use Izumi\Backend\app\Controllers\Collectables\CollectableTagsController;
@@ -10,6 +11,7 @@ use Izumi\Backend\app\Controllers\CollectableVariants\CollectableVariantsControl
 use Izumi\Backend\app\Controllers\Collections\CollectionsController;
 use Izumi\Backend\app\Controllers\Impressions\ImpressionsController;
 use Izumi\Backend\app\Controllers\ProductsController;
+use Izumi\Backend\app\Controllers\Shipping\ShippingController;
 use Izumi\Backend\app\Controllers\Shops\ShopsController;
 use Izumi\Backend\app\Controllers\Users\UsersController;
 use Izumi\Backend\app\Repositories\CollectableListItems\PostgresCollectableListItemsRepository;
@@ -19,13 +21,19 @@ use Izumi\Backend\app\Repositories\CollectableTags\PostgresCollectableTagsReposi
 use Izumi\Backend\app\Repositories\CollectableVariants\PostgresCollectableVariantsRepository;
 use Izumi\Backend\app\Repositories\Collections\PostgresCollectionsRepository;
 use Izumi\Backend\app\Repositories\Impressions\PostgresImpressionsRepository;
+use Izumi\Backend\app\Repositories\Orders\PostgresOrdersRepository;
 use Izumi\Backend\app\Repositories\Products\PostgresProductsRepository;
 use Izumi\Backend\app\Repositories\Sessions\PostgresSessionsRepository;
 use Izumi\Backend\app\Repositories\Shops\PostgresShopsRepository;
 use Izumi\Backend\app\Repositories\Tags\PostgresTagsRepository;
 use Izumi\Backend\app\Repositories\TempUsers\PostgresTempUsersRepository;
 use Izumi\Backend\app\Repositories\UserIdentities\PostgresUserIdentitiesRepository;
+use Izumi\Backend\app\Models\Auth\User;
 use Izumi\Backend\app\Repositories\Users\PostgresUsersRepository;
+use Izumi\Backend\app\Services\AbacatePay\AbacatePayClient;
+use Izumi\Backend\app\Services\AbacatePay\AbacatePayWebhookVerifier;
+use Izumi\Backend\app\Services\Shipping\CepLookup;
+use Izumi\Backend\app\Services\Shipping\ShippingCalculator;
 use Izumi\Backend\app\Shared\Auth\SessionResolver;
 use Izumi\Backend\app\Shared\OpenAPI\OpenApiGenerator;
 use Izumi\Backend\app\Shared\OpenAPI\SwaggerUI;
@@ -51,6 +59,14 @@ $identitiesRepository = new PostgresUserIdentitiesRepository($pdo);
 $sessionsRepository = new PostgresSessionsRepository($pdo);
 $tempUsersRepository = new PostgresTempUsersRepository($pdo);
 $sessionResolver = new SessionResolver($sessionsRepository, $usersRepository);
+
+// Guard for protected routes: resolves the authenticated user from the
+// session cookie. Protected routes return 401 when this yields null.
+$router->setAuthGuard(static function () use ($sessionResolver): ?User {
+    $cookie = $_COOKIE[SessionResolver::COOKIE_NAME] ?? null;
+    return $sessionResolver->resolve(is_string($cookie) ? $cookie : null);
+});
+
 $authController = new AuthController(
     $usersRepository,
     $identitiesRepository,
@@ -111,6 +127,29 @@ $collectableTagsController = new CollectableTagsController(
     $collectableTagsRepository,
 );
 
+// Shipping (simulated freight) dependencies
+$shippingCalculator = ShippingCalculator::fromEnv();
+$shippingController = new ShippingController(
+    $collectablesRepository,
+    $collectableVariantsRepository,
+    $shippingCalculator,
+    CepLookup::fromEnv(),
+);
+
+// Checkout (AbacatePay PIX) dependencies
+$ordersRepository = new PostgresOrdersRepository($pdo);
+$checkoutController = new CheckoutController(
+    $ordersRepository,
+    $collectableListsRepository,
+    $collectableListItemsRepository,
+    $collectablesRepository,
+    $collectableVariantsRepository,
+    $shippingCalculator,
+    AbacatePayClient::fromEnv(),
+    AbacatePayWebhookVerifier::fromEnv(),
+    $sessionResolver,
+);
+
 $product_routes = require __DIR__ . '/../src/app/Routes/ProductsRoutes.php';
 $auth_routes = require __DIR__ . '/../src/app/Routes/AuthRoutes.php';
 $shops_routes = require __DIR__ . '/../src/app/Routes/ShopsRoutes.php';
@@ -121,6 +160,8 @@ $impressions_routes = require __DIR__ . '/../src/app/Routes/ImpressionsRoutes.ph
 $lists_routes = require __DIR__ . '/../src/app/Routes/CollectableListsRoutes.php';
 $collectableTags_routes = require __DIR__ . '/../src/app/Routes/CollectableTagsRoutes.php';
 $users_routes = require __DIR__ . '/../src/app/Routes/UsersRoutes.php';
+$shipping_routes = require __DIR__ . '/../src/app/Routes/ShippingRoutes.php';
+$checkout_routes = require __DIR__ . '/../src/app/Routes/CheckoutRoutes.php';
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? null;
 $rawAllowedOrigins = getenv('CORS_ALLOWED_ORIGINS') ?: 'http://localhost:3000,http://localhost:5173,http://localhost:1234,http://127.0.0.1:3000,http://127.0.0.1:5173,http://127.0.0.1:1234';
@@ -154,6 +195,8 @@ $impressions_routes($router, $impressionsController);
 $lists_routes($router, $collectableListsController);
 $collectableTags_routes($router, $collectableTagsController);
 $users_routes($router, $usersController);
+$shipping_routes($router, $shippingController);
+$checkout_routes($router, $checkoutController);
 
 $openApiGenerator = new OpenApiGenerator();
 

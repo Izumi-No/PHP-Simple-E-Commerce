@@ -19,16 +19,19 @@ return function (
 
     $router->post(
         '/collectables',
-        [$collectablesController, 'create']
+        [$collectablesController, 'create'],
+        protected: true
     );
 
     $router->put(
         '/collectables/{id}',
-        [$collectablesController, 'update']
+        [$collectablesController, 'update'],
+        protected: true
     );
 
     $router->delete(
         '/collectables/{id}',
-        [$collectablesController, 'delete']
+        [$collectablesController, 'delete'],
+        protected: true
     );
 };

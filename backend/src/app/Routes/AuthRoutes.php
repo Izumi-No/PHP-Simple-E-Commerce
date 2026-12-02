@@ -10,7 +10,7 @@ return function (Router $router, AuthController $authController): void {
 
     $router->post('/auth/login', [$authController, 'login']);
 
-    $router->post('/auth/logout', [$authController, 'logout']);
+    $router->post('/auth/logout', [$authController, 'logout'], protected: true);
 
-    $router->get('/auth/me', [$authController, 'me']);
+    $router->get('/auth/me', [$authController, 'me'], protected: true);
 };

@@ -25,15 +25,22 @@ use Izumi\Backend\app\Repositories\UserIdentities\PostgresUserIdentitiesReposito
 use Izumi\Backend\app\Repositories\Users\PostgresUsersRepository;
 // use PDO; // Not needed, using \PDO directly
 
-// Parse DATABASE_URL (postgres://user:pass@host:port/db)
-$databaseUrl = $_ENV['DATABASE_URL'] ?? 'postgres://postgres:postgres@postgres:5432/postgres';
+// Parse DATABASE_URL (postgres://user:pass@host:port/db?sslmode=require)
+$databaseUrl = getenv('DATABASE_URL') ?: 'postgres://postgres:postgres@localhost:5432/postgres';
 $parsed = parse_url($databaseUrl);
+$query = [];
+if (isset($parsed['query'])) {
+    parse_str($parsed['query'], $query);
+}
 $dsn = sprintf(
     'pgsql:host=%s;port=%d;dbname=%s',
     $parsed['host'],
     $parsed['port'] ?? 5432,
     ltrim($parsed['path'], '/')
 );
+if (isset($query['sslmode']) && is_string($query['sslmode']) && $query['sslmode'] !== '') {
+    $dsn .= ';sslmode=' . $query['sslmode'];
+}
 
 $pdo = new \PDO(
     $dsn,
@@ -73,6 +80,7 @@ $seeder = new DatabaseSeeder(
 if (in_array('--fresh', $argv)) {
     echo "🧹 Truncating tables...\n";
     $tables = [
+        'orders',
         'collectable_list_items',
         'collectable_lists',
         'impressions',

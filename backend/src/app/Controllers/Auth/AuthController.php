@@ -296,14 +296,37 @@ final class AuthController extends Controller
 
         if ($active) {
             $cookie = "{$base}={$sessionId}; Path=/; HttpOnly; SameSite=Lax";
-            $isSecure = ($_SERVER['HTTPS'] ?? '') === 'on';
-            if ($isSecure) {
+            if ($this->requestIsSecure()) {
                 $cookie .= '; Secure';
             }
             return $cookie;
         }
 
         return "{$base}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
+    }
+
+    /**
+     * HTTPS may be terminated by the platform proxy (Render, Cloudflare, a
+     * load balancer), so the request inside the container looks like plain
+     * HTTP even though the public URL is secure.
+     */
+    private function requestIsSecure(): bool
+    {
+        if (($_SERVER['HTTPS'] ?? '') === 'on') {
+            return true;
+        }
+
+        $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+        if (in_array($forwardedProto, ['https', 'on', 'ssl'], true)) {
+            return true;
+        }
+
+        $appEnv = strtolower((string) (getenv('APP_ENV') ?: ''));
+        if ($appEnv === 'production' || $appEnv === 'prod') {
+            return true;
+        }
+
+        return getenv('COOKIE_SECURE') === 'true';
     }
 
     /**
