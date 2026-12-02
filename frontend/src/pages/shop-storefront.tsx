@@ -132,16 +132,16 @@ export function ShopStorefrontPage() {
 							</div>
 							<div className="flex flex-wrap gap-3">
 								<Button variant="outline" asChild>
-									<Link to={`/shop/${shop.id}/wishlist`}>
+									<Link to="/wishlist">
 										<Heart className="mr-2 h-4 w-4" aria-hidden="true" />
-										Wishlist
+										Minha wishlist
 									</Link>
 								</Button>
 								<Button asChild>
-									<Link to={`/shop/${shop.id}/contact`}>
+									<a href={`mailto:contato@doceiro.com?subject=Contato%20sobre%20a%20loja%20${encodeURIComponent(shop.name)}`}>
 										<Mail className="mr-2 h-4 w-4" aria-hidden="true" />
 										Contatar
-									</Link>
+									</a>
 								</Button>
 							</div>
 						</div>

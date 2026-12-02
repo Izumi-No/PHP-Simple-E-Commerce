@@ -47,6 +47,9 @@ export function useCreateImpression(collectableId: string) {
 				queryKey: ["impressions", collectableId],
 			});
 			queryClient.invalidateQueries({
+				queryKey: ["impressions", collectableId, "mine"],
+			});
+			queryClient.invalidateQueries({
 				queryKey: ["impressions", "recent"],
 			});
 		},
@@ -64,6 +67,9 @@ export function useUpdateImpression(collectableId: string) {
 				queryKey: ["impressions", collectableId],
 			});
 			queryClient.invalidateQueries({
+				queryKey: ["impressions", collectableId, "mine"],
+			});
+			queryClient.invalidateQueries({
 				queryKey: ["impressions", "recent"],
 			});
 		},
@@ -78,6 +84,9 @@ export function useDeleteImpression(collectableId: string) {
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: ["impressions", collectableId],
+			});
+			queryClient.invalidateQueries({
+				queryKey: ["impressions", collectableId, "mine"],
 			});
 			queryClient.invalidateQueries({
 				queryKey: ["impressions", "recent"],

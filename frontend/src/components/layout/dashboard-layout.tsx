@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useDashboardSidebar } from "./dashboard-sidebar-context";
 import {
 	ChevronLeft,
+	Layers,
 	LayoutDashboard,
 	LogOut,
 	Package,
@@ -19,6 +20,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 const navigation = [
 	{ name: "Visão Geral", href: "/dashboard", icon: LayoutDashboard },
 	{ name: "Colecionáveis", href: "/dashboard/collectables", icon: Package },
+	{ name: "Coleções", href: "/dashboard/collections", icon: Layers },
 	{ name: "Tags", href: "/dashboard/tags", icon: Tag },
 	{ name: "Configurações", href: "/dashboard/settings", icon: Settings },
 ];
@@ -40,7 +42,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 	const sidebarTop = "top-16";
 
 	return (
-		<div className="min-h-screen bg-background">
+		<div className="min-h-screen bg-background lg:flex">
 			{/* Mobile sidebar overlay */}
 			{isMobile && sidebarOpen && (
 				<div
@@ -54,7 +56,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 			<aside
 				id="dashboard-sidebar"
 				className={cn(
-					`fixed ${sidebarTop} left-0 z-50 h-[calc(100vh-4rem)] bg-card border-r border-border/50 transition-all duration-300 lg:relative lg:top-0 lg:z-auto lg:h-screen`,
+					`fixed ${sidebarTop} left-0 z-50 h-[calc(100vh-4rem)] bg-card border-r border-border/50 transition-all duration-300 lg:sticky lg:top-16 lg:z-auto lg:h-[calc(100vh-4rem)] lg:shrink-0`,
 					collapsed ? "w-20" : "w-64",
 					isMobile
 						? sidebarOpen
@@ -153,12 +155,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 			</aside>
 
 			{/* Main content */}
-			<main
-				className={cn(
-					"transition-all duration-300 lg:ml-64",
-					collapsed ? "lg:ml-20" : "",
-				)}
-			>
+			<main className="w-full min-w-0 flex-1 transition-all duration-300">
 				<div className="p-4 lg:p-6 pt-4 lg:pt-6">{children}</div>
 			</main>
 		</div>

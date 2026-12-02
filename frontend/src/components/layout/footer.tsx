@@ -6,23 +6,20 @@ import { Link } from "react-router-dom";
 export function Footer() {
 	const links = {
 		shop: [
-			{ label: "Todos os colecionáveis", href: "/" },
-			{ label: "Plush & Bonecos", href: "/#plush" },
-			{ label: "Art Toys", href: "/#art-toys" },
-			{ label: "Chaveiros", href: "/#chaveiros" },
-			{ label: "Adesivos", href: "/#adesivos" },
+			{ label: "Todos os colecionáveis", href: "/colecionaveis" },
+			{ label: "Plush & Bonecos", href: "/colecionaveis" },
+			{ label: "Art Toys", href: "/colecionaveis" },
+			{ label: "Chaveiros", href: "/colecionaveis" },
+			{ label: "Adesivos", href: "/colecionaveis" },
+			{ label: "Criar minha loja", href: "/shop/create" },
 		],
 		help: [
-			{ label: "Perguntas frequentes", href: "/faq" },
-			{ label: "Frete & Entrega", href: "/shipping" },
-			{ label: "Trocas & Devoluções", href: "/returns" },
-			{ label: "Contato", href: "/contact" },
+			{ label: "Lista de desejos", href: "/wishlist" },
+			{ label: "Contato", href: "mailto:contato@doceiro.com" },
 		],
 		about: [
-			{ label: "Nossa história", href: "/about" },
-			{ label: "Feito à mão", href: "/handmade" },
-			{ label: "Sustentabilidade", href: "/sustainability" },
-			{ label: "Programa de fidelidade", href: "/loyalty" },
+			{ label: "Início", href: "/" },
+			{ label: "Colecionáveis", href: "/colecionaveis" },
 		],
 	};
 

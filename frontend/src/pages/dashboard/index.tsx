@@ -155,12 +155,12 @@ export function DashboardPage() {
 				</div>
 
 				{/* Stats Grid */}
-				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+				<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
 					{statsCards.map((stat) => (
 						<Card key={stat.name}>
 							<CardContent className="pt-6">
-								<div className="flex items-center justify-between">
-									<div>
+								<div className="flex items-center justify-between gap-3">
+									<div className="min-w-0">
 										<p className="text-sm font-medium text-muted-foreground">
 											{stat.name}
 										</p>
@@ -173,7 +173,7 @@ export function DashboardPage() {
 										</p>
 									</div>
 									<div
-										className={`${stat.bg} p-3 rounded-xl`}
+										className={`${stat.bg} p-3 rounded-xl shrink-0`}
 										aria-hidden="true"
 									>
 										<stat.icon className={cn("h-6 w-6", stat.color)} />

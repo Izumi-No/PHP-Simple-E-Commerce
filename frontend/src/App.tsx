@@ -4,14 +4,19 @@ import { DashboardSidebarProvider } from "@/components/layout/dashboard-sidebar-
 import { CartSheet } from "@/components/marketplace/cart/cart-sheet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { AdminDashboardPage } from "@/pages/admin";
+import { AdminProductsPage } from "@/pages/admin-products";
+import { CatalogPage } from "@/pages/catalog";
 import { DashboardPage } from "@/pages/dashboard";
 import { CollectableFormPage } from "@/pages/dashboard/collectable-form";
 import { CollectablesDashboardPage } from "@/pages/dashboard/collectables";
+import { CollectionsDashboardPage } from "@/pages/dashboard/collections";
 import { SettingsDashboardPage } from "@/pages/dashboard/settings";
 import { TagsDashboardPage } from "@/pages/dashboard/tags";
+import { VariantsDashboardPage } from "@/pages/dashboard/variants";
 import { HomePage } from "@/pages/home";
 import { LandingPage } from "@/pages/landing";
 import { LoginPage } from "@/pages/login";
+import { NotFoundPage } from "@/pages/not-found";
 import { ProductDetailPage } from "@/pages/product-detail";
 import { RegisterPage } from "@/pages/register";
 import { ShopCreatePage } from "@/pages/shop-create";
@@ -21,7 +26,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 // Redirect /colecao to /colecionaveis for backward compatibility
 function ColecaoRedirect() {
-  return <Navigate to="/colecionaveis" replace />;
+	return <Navigate to="/colecionaveis" replace />;
 }
 
 // Protected route wrapper
@@ -143,7 +148,8 @@ function AppRoutes() {
 			{/* Public routes */}
 			<Route path="/" element={<LandingPage />} />
 			<Route path="/colecao" element={<ColecaoRedirect />} />
-			<Route path="/colecionaveis" element={<HomePage />} />
+			<Route path="/colecionaveis" element={<CatalogPage />} />
+			<Route path="/marketplace" element={<HomePage />} />
 			<Route path="/product/:id" element={<ProductDetailPage />} />
 			<Route path="/wishlist" element={<WishlistPage />} />
 			<Route path="/cadastro" element={<RegisterPage />} />
@@ -171,6 +177,14 @@ function AppRoutes() {
 									path="collectables/:id/edit"
 									element={<CollectableFormPage />}
 								/>
+								<Route
+									path="collectables/:id/variants"
+									element={<VariantsDashboardPage />}
+								/>
+								<Route
+									path="collections"
+									element={<CollectionsDashboardPage />}
+								/>
 								<Route path="tags" element={<TagsDashboardPage />} />
 								<Route path="settings" element={<SettingsDashboardPage />} />
 							</Routes>
@@ -187,11 +201,13 @@ function AppRoutes() {
 						<AdminRoute>
 							<Routes>
 								<Route path="/" element={<AdminDashboardPage />} />
+								<Route path="products" element={<AdminProductsPage />} />
 							</Routes>
 						</AdminRoute>
 					</ProtectedRoute>
 				}
 			/>
+			<Route path="*" element={<NotFoundPage />} />
 		</Routes>
 	);
 }

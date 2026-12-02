@@ -11,8 +11,10 @@ import {
 	useCollectable,
 	useCollectables,
 	useCreateImpression,
+	useDeleteImpression,
 	useImpressions,
 	useMyImpression,
+	useUpdateImpression,
 	useWishlist,
 	useAddToWishlist,
 	useRemoveWishlistItem,
@@ -28,6 +30,7 @@ import {
 	Shield,
 	ShoppingBag,
 	Sparkles,
+	Trash2,
 	Truck,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -51,6 +54,8 @@ export function ProductDetailPage() {
 	const { data: impressions = [] } = useImpressions(product?.id ?? "");
 	const { data: myImpression } = useMyImpression(product?.id ?? "");
 	const createImpression = useCreateImpression(product?.id ?? "");
+	const updateImpression = useUpdateImpression(product?.id ?? "");
+	const deleteImpression = useDeleteImpression(product?.id ?? "");
 
 	const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
 		null,
@@ -59,6 +64,9 @@ export function ProductDetailPage() {
 	const [selectedImage, setSelectedImage] = useState<string | null>(null);
 	const [reviewRating, setReviewRating] = useState(5);
 	const [reviewContent, setReviewContent] = useState("");
+	const [isEditingImpression, setIsEditingImpression] = useState(false);
+	const [editRating, setEditRating] = useState(5);
+	const [editContent, setEditContent] = useState("");
 
 	const selectedVariant = useMemo(() => {
 		if (!product) return null;
@@ -243,6 +251,63 @@ export function ProductDetailPage() {
 			toast({
 				title: "Não foi possível publicar",
 				description: "Você já avaliou este colecionável ou tente novamente.",
+				variant: "destructive",
+			});
+		}
+	};
+
+	const startEditingImpression = () => {
+		if (!myImpression) return;
+		setEditRating(myImpression.rating);
+		setEditContent(myImpression.content ?? "");
+		setIsEditingImpression(true);
+	};
+
+	const handleUpdateImpression = async (event: React.FormEvent) => {
+		event.preventDefault();
+		if (!myImpression) return;
+
+		try {
+			await updateImpression.mutateAsync({
+				id: myImpression.id,
+				data: {
+					rating: editRating,
+					content: editContent.trim() || undefined,
+					images: myImpression.images,
+				},
+			});
+			setIsEditingImpression(false);
+			toast({
+				title: "Impressão atualizada",
+				description: "Sua avaliação foi salva.",
+				variant: "success",
+			});
+		} catch {
+			toast({
+				title: "Não foi possível atualizar",
+				description: "Tente novamente em instantes.",
+				variant: "destructive",
+			});
+		}
+	};
+
+	const handleDeleteImpression = async () => {
+		if (!myImpression) return;
+		if (!confirm("Excluir sua impressão? Esta ação não pode ser desfeita.")) {
+			return;
+		}
+
+		try {
+			await deleteImpression.mutateAsync(myImpression.id);
+			setIsEditingImpression(false);
+			toast({
+				title: "Impressão excluída",
+				description: "Você pode avaliar novamente quando quiser.",
+			});
+		} catch {
+			toast({
+				title: "Não foi possível excluir",
+				description: "Tente novamente em instantes.",
 				variant: "destructive",
 			});
 		}
@@ -623,17 +688,92 @@ export function ProductDetailPage() {
 								</>
 							) : myImpression ? (
 								<>
-									<p className="mt-2 text-sm text-muted-foreground">
-										Você já avaliou este colecionável.
-									</p>
-									<div className="mt-3">
-										<Rating value={myImpression.rating} size="md" />
-										{myImpression.content && (
+									{isEditingImpression ? (
+										<form
+											className="mt-3 space-y-3"
+											onSubmit={handleUpdateImpression}
+										>
+											<div>
+												<span className="mb-1 block text-sm font-medium text-foreground">
+													Sua nota
+												</span>
+												<Rating
+													value={editRating}
+													interactive
+													onChange={setEditRating}
+													size="lg"
+												/>
+											</div>
+											<textarea
+												value={editContent}
+												onChange={(event) => setEditContent(event.target.value)}
+												placeholder="Conte como foi sua experiência..."
+												className="input-field min-h-24 w-full resize-y"
+												aria-label="Conteúdo da impressão"
+											/>
+											<div className="flex gap-2">
+												<Button
+													type="button"
+													variant="outline"
+													className="flex-1"
+													onClick={() => setIsEditingImpression(false)}
+													disabled={updateImpression.isPending}
+												>
+													Cancelar
+												</Button>
+												<Button
+													type="submit"
+													className="flex-1"
+													disabled={updateImpression.isPending}
+												>
+													{updateImpression.isPending ? (
+														<Loader2
+															className="mr-2 h-4 w-4 animate-spin"
+															aria-hidden="true"
+														/>
+													) : null}
+													Salvar
+												</Button>
+											</div>
+										</form>
+									) : (
+										<>
 											<p className="mt-2 text-sm text-muted-foreground">
-												{myImpression.content}
+												Você já avaliou este colecionável.
 											</p>
-										)}
-									</div>
+											<div className="mt-3">
+												<Rating value={myImpression.rating} size="md" />
+												{myImpression.content && (
+													<p className="mt-2 text-sm text-muted-foreground">
+														{myImpression.content}
+													</p>
+												)}
+											</div>
+											<div className="mt-4 flex gap-2">
+												<Button
+													variant="outline"
+													size="sm"
+													className="flex-1"
+													onClick={startEditingImpression}
+												>
+													Editar
+												</Button>
+												<Button
+													variant="ghost"
+													size="sm"
+													className="flex-1 text-destructive hover:text-destructive"
+													onClick={handleDeleteImpression}
+													disabled={deleteImpression.isPending}
+												>
+													<Trash2
+														className="mr-1.5 h-4 w-4"
+														aria-hidden="true"
+													/>
+													Excluir
+												</Button>
+											</div>
+										</>
+									)}
 								</>
 							) : (
 								<form className="mt-3 space-y-3" onSubmit={handleReviewSubmit}>

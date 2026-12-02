@@ -10,7 +10,7 @@ import type { CollectableListItem } from "@/lib/api";
 import { formatCurrency } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { ShoppingBag } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 interface ProductCardProps {
 	product: CollectableListItem;
@@ -73,7 +73,10 @@ export function ProductCard({ product, delay = 0 }: ProductCardProps) {
 			)}
 			style={{ animationDelay: `${delay * 50}ms` }}
 		>
-			<div className="relative aspect-square overflow-hidden rounded-t-[var(--radius)] bg-muted">
+			<Link
+				to={`/product/${product.id}`}
+				className="relative block aspect-square overflow-hidden rounded-t-[var(--radius)] bg-muted"
+			>
 				{product.image ? (
 					<img
 						src={product.image}
@@ -109,11 +112,16 @@ export function ProductCard({ product, delay = 0 }: ProductCardProps) {
 				)}
 
 				<div className="pointer-events-none absolute inset-0 rounded-t-[var(--radius)] border-2 border-transparent transition-all duration-300 group-hover:border-primary/40 group-hover:shadow-[0_0_20px_oklch(from_var(--primary)_l_c_h/0.3)]" />
-			</div>
+			</Link>
 
 			<div className="flex flex-1 flex-col gap-3 p-4">
 				<h3 className="font-display italic font-semibold text-foreground line-clamp-1">
-					{product.name}
+					<Link
+						to={`/product/${product.id}`}
+						className="transition-colors hover:text-primary focus-visible:text-primary"
+					>
+						{product.name}
+					</Link>
 				</h3>
 
 				{product.description && (

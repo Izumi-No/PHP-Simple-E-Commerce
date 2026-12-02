@@ -4,12 +4,6 @@ import { DashboardLayout } from "@/components/layout/dashboard-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
 	Table,
@@ -20,18 +14,17 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useShops } from "@/hooks/use-shops";
 import { fetchUsers, fetchShops, fetchCollectables } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import {
 	Activity,
-	Eye,
-	MoreHorizontal,
+	Boxes,
+	ExternalLink,
 	Package,
 	Search,
 	Store,
-	Trash2,
-	UserCog,
 	Users,
 } from "lucide-react";
 import { useState } from "react";
@@ -84,6 +77,8 @@ export function AdminDashboardPage() {
 		queryFn: fetchUsers,
 	});
 
+	const { data: shops, isLoading: loadingShops } = useShops();
+
 	const filteredUsers =
 		users?.filter(
 			(u) =>
@@ -128,21 +123,31 @@ export function AdminDashboardPage() {
 			<div className="space-y-6">
 				{/* Header */}
 				<div>
-					<h1 className="font-display italic text-3xl font-semibold text-foreground">
-						Painel Administrativo
-					</h1>
-					<p className="text-muted-foreground mt-1">
-						Gerencie usuários, lojas e monitore a plataforma.
-					</p>
+					<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+						<div>
+							<h1 className="font-display italic text-3xl font-semibold text-foreground">
+								Painel Administrativo
+							</h1>
+							<p className="text-muted-foreground mt-1">
+								Gerencie usuários, lojas e monitore a plataforma.
+							</p>
+						</div>
+						<Button variant="outline" asChild>
+							<Link to="/admin/products">
+								<Boxes className="mr-2 h-4 w-4" aria-hidden="true" />
+								Produtos (legado)
+							</Link>
+						</Button>
+					</div>
 				</div>
 
 				{/* Stats */}
-				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+				<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
 					{statsCards.map((stat) => (
 						<Card key={stat.name}>
 							<CardContent className="pt-6">
-								<div className="flex items-center justify-between">
-									<div>
+								<div className="flex items-center justify-between gap-3">
+									<div className="min-w-0">
 										<p className="text-sm font-medium text-muted-foreground">
 											{stat.name}
 										</p>
@@ -155,7 +160,7 @@ export function AdminDashboardPage() {
 										</p>
 									</div>
 									<div
-										className={`${stat.bg} p-3 rounded-xl`}
+										className={`${stat.bg} p-3 rounded-xl shrink-0`}
 										aria-hidden="true"
 									>
 										<stat.icon className={cn("h-6 w-6", stat.color)} />
@@ -284,7 +289,6 @@ export function AdminDashboardPage() {
 												<TableHead className="hidden md:table-cell">
 													Criado em
 												</TableHead>
-												<TableHead className="text-right">Ações</TableHead>
 											</TableRow>
 										</TableHeader>
 										<TableBody>
@@ -319,56 +323,6 @@ export function AdminDashboardPage() {
 													<TableCell className="hidden md:table-cell text-muted-foreground">
 														{user.createdAt?.toLocaleDateString("pt-BR") || "—"}
 													</TableCell>
-													<TableCell className="text-right">
-														<DropdownMenu>
-															<DropdownMenuTrigger asChild>
-																<Button
-																	variant="ghost"
-																	size="icon"
-																	className="h-8 w-8"
-																	aria-label="Mais ações"
-																>
-																	<MoreHorizontal
-																		className="h-4 w-4"
-																		aria-hidden="true"
-																	/>
-																</Button>
-															</DropdownMenuTrigger>
-															<DropdownMenuContent align="end">
-																<DropdownMenuItem asChild>
-																	<Link
-																		to={`/admin/users/${user.id}`}
-																		className="flex items-center gap-2"
-																	>
-																		<Eye
-																			className="h-4 w-4"
-																			aria-hidden="true"
-																		/>
-																		Ver detalhes
-																	</Link>
-																</DropdownMenuItem>
-																<DropdownMenuItem asChild>
-																	<Link
-																		to={`/admin/users/${user.id}/edit`}
-																		className="flex items-center gap-2"
-																	>
-																		<UserCog
-																			className="h-4 w-4"
-																			aria-hidden="true"
-																		/>
-																		Editar
-																	</Link>
-																</DropdownMenuItem>
-																<DropdownMenuItem className="text-destructive focus:text-destructive flex items-center gap-2">
-																	<Trash2
-																		className="h-4 w-4"
-																		aria-hidden="true"
-																	/>
-																	Excluir
-																</DropdownMenuItem>
-															</DropdownMenuContent>
-														</DropdownMenu>
-													</TableCell>
 												</TableRow>
 											))}
 										</TableBody>
@@ -380,25 +334,101 @@ export function AdminDashboardPage() {
 
 					{/* Shops Tab */}
 					<TabsContent value="shops">
-						<Card>
-							<CardHeader>
-								<CardTitle className="font-display italic text-xl">
-									Gerenciamento de Lojas
-								</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<div className="text-center py-8 text-muted-foreground">
-									<Store
-										className="h-12 w-12 mx-auto mb-4 opacity-30"
-										aria-hidden="true"
-									/>
-									<p>
-										Listagem de lojas com moderação, métricas e ações será
-										implementada.
-									</p>
-								</div>
-							</CardContent>
-						</Card>
+						<div className="space-y-4">
+							<div className="flex items-center justify-between">
+								<h2 className="font-display italic text-xl font-semibold text-foreground">
+									Lojas cadastradas
+								</h2>
+								<Badge variant="secondary">{shops?.length ?? 0}</Badge>
+							</div>
+
+							<div className="rounded-lg border border-border/50 overflow-hidden">
+								{loadingShops ? (
+									<div className="p-6 space-y-4">
+										{Array.from({ length: 4 }).map((_, i) => (
+											<div
+												key={i}
+												className="flex items-center gap-4 animate-pulse"
+											>
+												<div className="h-12 w-12 bg-muted rounded" />
+												<div className="flex-1 space-y-2">
+													<div className="h-4 bg-muted rounded w-1/4" />
+													<div className="h-3 bg-muted rounded w-1/3" />
+												</div>
+											</div>
+										))}
+									</div>
+								) : !shops || shops.length === 0 ? (
+									<div className="p-12 text-center">
+										<Store
+											className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4"
+											aria-hidden="true"
+										/>
+										<h3 className="font-display italic text-lg font-semibold text-foreground mb-2">
+											Nenhuma loja cadastrada
+										</h3>
+									</div>
+								) : (
+									<Table>
+										<TableHeader>
+											<TableRow>
+												<TableHead>Loja</TableHead>
+												<TableHead className="hidden md:table-cell">
+													Dono (ID)
+												</TableHead>
+												<TableHead className="hidden md:table-cell">
+													Criada em
+												</TableHead>
+												<TableHead className="text-right">Ações</TableHead>
+											</TableRow>
+										</TableHeader>
+										<TableBody>
+											{shops.map((shop) => (
+												<TableRow key={shop.id}>
+													<TableCell>
+														<div className="flex items-center gap-3">
+															<div className="h-10 w-10 overflow-hidden rounded-[var(--radius)] bg-muted flex-shrink-0">
+																{shop.banner ? (
+																	<img
+																		src={shop.banner}
+																		alt=""
+																		className="h-full w-full object-cover"
+																	/>
+																) : (
+																	<div className="grid h-full w-full place-items-center text-muted-foreground/50">
+																		<Store className="h-4 w-4" aria-hidden="true" />
+																	</div>
+																)}
+															</div>
+															<p className="font-medium text-foreground">
+																{shop.name}
+															</p>
+														</div>
+													</TableCell>
+													<TableCell className="hidden md:table-cell font-mono text-xs text-muted-foreground">
+														{shop.owner.slice(0, 8)}…
+													</TableCell>
+													<TableCell className="hidden md:table-cell text-muted-foreground">
+														{shop.createdAt.toLocaleDateString("pt-BR")}
+													</TableCell>
+													<TableCell className="text-right">
+														<Button variant="ghost" size="sm" asChild>
+															<Link to={`/shop/${shop.id}`}>
+																<ExternalLink
+																	className="mr-1.5 h-3.5 w-3.5"
+																	aria-hidden="true"
+																/>
+																Ver vitrine
+															</Link>
+														</Button>
+													</TableCell>
+												</TableRow>
+											))}
+										</TableBody>
+									</Table>
+								)}
+							</div>
+						</div>
 					</TabsContent>
 				</Tabs>
 			</div>

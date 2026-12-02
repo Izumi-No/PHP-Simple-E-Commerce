@@ -34,7 +34,9 @@ final class DTOValidator
             $property = $reflection->getProperty($name);
 
             if (!array_key_exists($name, $data)) {
-                if (!$parameter->isDefaultValueAvailable()) {
+                // PHP trata "optional antes de required" como required;
+                // um parâmetro anulável é sempre omitível.
+                if (!$parameter->isDefaultValueAvailable() && !$parameter->getType()?->allowsNull()) {
                     $errors[] = new ValidationError(field: $name, code: 'REQUIRED', message: 'This field is required.');
                 }
 

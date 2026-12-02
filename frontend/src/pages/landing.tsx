@@ -1,9 +1,11 @@
 "use client";
 
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useEffect } from "react";
 import { StorefrontShowcase } from "@/components/marketplace/storefront-showcase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { HashLink } from "@/components/ui/hash-link";
 import { Rating } from "@/components/ui/rating";
 import { useCollectables } from "@/hooks/use-collectables";
 import { useRecentImpressions } from "@/hooks/use-impressions";
@@ -139,6 +141,18 @@ export function LandingPage() {
   const { data: shops } = useShops();
   const { data: collectables } = useCollectables();
   const { data: recentImpressions = [] } = useRecentImpressions(3);
+  const location = useLocation();
+
+  // rola até a âncora quando a página abre com hash (ex.: /#lojas)
+  useEffect(() => {
+    if (location.hash) {
+      const id = location.hash.replace(/^#/, "");
+      const timer = setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ block: "start" });
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [location.hash]);
 
   const stats = [
     {
@@ -166,13 +180,13 @@ export function LandingPage() {
         aria-label="Navegação rápida da página"
       >
         {quickLinks.map((link) => (
-          <Link
+          <HashLink
             key={link.href}
             to={link.href}
             className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-primary after:transition-all hover:after:w-full"
           >
             {link.label}
-          </Link>
+          </HashLink>
         ))}
       </nav>
 
@@ -231,10 +245,10 @@ export function LandingPage() {
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-slide-up" style={{ animationDelay: "400ms" }}>
-                <Link to="#lojas" className="btn-base btn-lg btn-primary w-full sm:w-auto group">
+                <HashLink to="#lojas" className="btn-base btn-lg btn-primary w-full sm:w-auto group">
                   Explorar as lojas
                   <Sparkles className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </Link>
+                </HashLink>
                 <Link to="/wishlist" className="btn-base btn-lg btn-outline w-full sm:w-auto">
                   <Heart className="h-5 w-5 mr-2" aria-hidden="true" />
                   Criar minha wishlist 💌

@@ -130,10 +130,10 @@ final class CollectionsController extends Controller
 
         $updateData = [];
         if (isset($data['name'])) $updateData['name'] = $data['name'];
-        if (isset($data['description'])) $updateData['description'] = $data['description'];
-        if (isset($data['image_url'])) $updateData['image_url'] = $data['image_url'];
-        if (isset($data['franchise'])) $updateData['franchise'] = $data['franchise'];
-        if (isset($data['release_date'])) $updateData['release_date'] = $data['release_date'];
+        if (array_key_exists('description', $data)) $updateData['description'] = $data['description'] ?: null;
+        if (array_key_exists('image_url', $data)) $updateData['image_url'] = $data['image_url'] ?: null;
+        if (array_key_exists('franchise', $data)) $updateData['franchise'] = $data['franchise'] ?: null;
+        if (array_key_exists('release_date', $data)) $updateData['release_date'] = $data['release_date'] ?: null;
 
         if ($updateData === []) {
             return $this->response(['error' => 'No fields to update'], 400);

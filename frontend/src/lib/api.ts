@@ -83,6 +83,34 @@ export async function fetchProductById(id: string): Promise<Product> {
 	return productFromDTO(dto);
 }
 
+export interface ProductRequest {
+	name: string;
+	price: number;
+	description: string;
+	quantity: number;
+	image_url: string;
+}
+
+export async function createProduct(data: ProductRequest): Promise<Product> {
+	const response = await api.post<{ data: ProductDTO }>("/products", data);
+	return productFromDTO(response.data.data);
+}
+
+export async function updateProduct(
+	id: string,
+	data: Partial<ProductRequest>,
+): Promise<Product> {
+	const response = await api.put<{ data: ProductDTO }>(
+		`/products/${id}`,
+		data,
+	);
+	return productFromDTO(response.data.data);
+}
+
+export async function deleteProduct(id: string): Promise<void> {
+	await api.delete(`/products/${id}`);
+}
+
 /* ---------- Shops ---------- */
 export interface ShopDTO {
 	id: string;
@@ -350,6 +378,163 @@ export async function deleteCollectable(id: string): Promise<void> {
 	await api.delete(`/collectables/${id}`);
 }
 
+/* ---------- Collectable Variants ---------- */
+export interface CollectableVariantRequest {
+	collectable_id: string;
+	name: string;
+	condition: string;
+	edition?: string;
+	grading?: string;
+	price_override?: number;
+	quantity?: number;
+	image_url?: string;
+}
+
+export async function fetchVariantById(id: string): Promise<CollectableVariant> {
+	const response = await api.get<{ data: CollectableVariantDTO }>(
+		`/collectable-variants/${id}`,
+	);
+	return variantFromDTO(response.data.data);
+}
+
+export async function fetchVariants(
+	collectableId: string,
+): Promise<CollectableVariant[]> {
+	const response = await api.get<{ data: CollectableVariantDTO[] }>(
+		`/collectables/${collectableId}/variants`,
+	);
+	return response.data.data.map(variantFromDTO);
+}
+
+export async function createVariant(
+	collectableId: string,
+	data: Omit<CollectableVariantRequest, "collectable_id">,
+): Promise<CollectableVariant> {
+	const response = await api.post<{ data: CollectableVariantDTO }>(
+		`/collectables/${collectableId}/variants`,
+		{ collectable_id: collectableId, ...data },
+	);
+	return variantFromDTO(response.data.data);
+}
+
+export async function updateVariant(
+	id: string,
+	data: Partial<Omit<CollectableVariantRequest, "collectable_id">>,
+): Promise<CollectableVariant> {
+	const response = await api.put<{ data: CollectableVariantDTO }>(
+		`/collectable-variants/${id}`,
+		data,
+	);
+	return variantFromDTO(response.data.data);
+}
+
+export async function deleteVariant(id: string): Promise<void> {
+	await api.delete(`/collectable-variants/${id}`);
+}
+
+function variantFromDTO(dto: CollectableVariantDTO): CollectableVariant {
+	return {
+		id: dto.id,
+		collectableId: dto.collectable_id,
+		name: dto.name,
+		condition: dto.condition,
+		edition: dto.edition,
+		grading: dto.grading,
+		priceOverride: dto.price_override,
+		quantity: dto.quantity,
+		imageUrl: dto.image_url,
+	};
+}
+
+/* ---------- Collections ---------- */
+export interface CollectionDTO {
+	id: string;
+	name: string;
+	description: string | null;
+	image_url: string | null;
+	franchise: string | null;
+	release_date: string | null;
+	collectables_count?: number;
+}
+
+export interface Collection {
+	id: string;
+	name: string;
+	description: string | null;
+	imageUrl: string | null;
+	franchise: string | null;
+	releaseDate: string | null;
+	collectablesCount: number;
+}
+
+export interface CollectionCreateRequest {
+	name: string;
+	description?: string;
+	image_url?: string;
+	franchise?: string;
+	release_date?: string;
+}
+
+export interface CollectionUpdateRequest {
+	name?: string;
+	description?: string | null;
+	image_url?: string | null;
+	franchise?: string | null;
+	release_date?: string | null;
+}
+
+export function collectionFromDTO(dto: CollectionDTO): Collection {
+	return {
+		id: dto.id,
+		name: dto.name,
+		description: dto.description,
+		imageUrl: dto.image_url,
+		franchise: dto.franchise,
+		releaseDate: dto.release_date,
+		collectablesCount: dto.collectables_count ?? 0,
+	};
+}
+
+export async function fetchCollections(params?: {
+	franchise?: string;
+}): Promise<Collection[]> {
+	const query = new URLSearchParams();
+	if (params?.franchise) query.set("franchise", params.franchise);
+	const suffix = query.toString() ? `?${query.toString()}` : "";
+
+	const response = await api.get<{ data: CollectionDTO[] }>(
+		`/collections${suffix}`,
+	);
+	return response.data.data.map(collectionFromDTO);
+}
+
+export async function fetchCollectionById(id: string): Promise<Collection> {
+	const response = await api.get<{ data: CollectionDTO }>(`/collections/${id}`);
+	return collectionFromDTO(response.data.data);
+}
+
+export async function createCollection(
+	data: CollectionCreateRequest,
+): Promise<Collection> {
+	const response = await api.post<{ data: CollectionDTO }>("/collections", data);
+	return collectionFromDTO(response.data.data);
+}
+
+export async function updateCollection(
+	id: string,
+	data: CollectionUpdateRequest,
+): Promise<Collection> {
+	const response = await api.put<{ data: CollectionDTO }>(
+		`/collections/${id}`,
+		data,
+	);
+	return collectionFromDTO(response.data.data);
+}
+
+export async function deleteCollection(id: string): Promise<void> {
+	await api.delete(`/collections/${id}`);
+}
+
 /* ---------- Tags ---------- */
 export interface TagDTO {
 	id: string;
@@ -404,6 +589,34 @@ export async function createTag(
 
 export async function deleteTag(shopId: string, tagId: string): Promise<void> {
 	await api.delete(`/shops/${shopId}/tags/${tagId}`);
+}
+
+/* ---------- Collectable Tags ---------- */
+export async function fetchCollectableTags(
+	collectableId: string,
+): Promise<Tag[]> {
+	const response = await api.get<{ data: TagDTO[] }>(
+		`/collectables/${collectableId}/tags`,
+	);
+	return response.data.data.map(tagFromDTO);
+}
+
+export async function attachTagToCollectable(
+	collectableId: string,
+	tagId: string,
+): Promise<Tag> {
+	const response = await api.post<{ data: TagDTO }>(
+		`/collectables/${collectableId}/tags`,
+		{ tag_id: tagId },
+	);
+	return tagFromDTO(response.data.data);
+}
+
+export async function detachTagFromCollectable(
+	collectableId: string,
+	tagId: string,
+): Promise<void> {
+	await api.delete(`/collectables/${collectableId}/tags/${tagId}`);
 }
 
 /* ---------- Cart & Wishlist ---------- */

@@ -39,6 +39,12 @@ final class DTOHydrator
                 continue;
             }
 
+            // Parâmetro anulável omitido vira null (caso "optional antes de required").
+            if ($parameter->getType()?->allowsNull()) {
+                $arguments[] = null;
+                continue;
+            }
+
             // A validação deve impedir que cheguemos aqui.
             throw new \LogicException("Missing validated DTO field: {$name}");
         }

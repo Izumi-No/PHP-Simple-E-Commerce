@@ -18,8 +18,17 @@ import {
 	useCreateCollectable,
 	useUpdateCollectable,
 } from "@/hooks/use-collectables";
+import { useCollectableTags } from "@/hooks/use-collectable-tags";
+import { useCollections } from "@/hooks/use-collections";
+import { useShopTags } from "@/hooks/use-shops";
 import { toast } from "@/hooks/use-toast";
-import { ArrowUp, Image, Loader2, Package, Plus, X } from "lucide-react";
+import {
+	attachTagToCollectable,
+	detachTagFromCollectable,
+} from "@/lib/api";
+import { cn } from "@/lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowUp, Image, Loader2, Package, Plus, Tags, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -42,11 +51,21 @@ export function CollectableFormPage() {
 	const { data: collectable, isLoading: loadingCollectable } = useCollectable(
 		params.id || "",
 	);
+	const { data: shopTags = [] } = useShopTags(shopId ?? "");
+	const { data: attachedTags } = useCollectableTags(params.id || "");
+	const { data: collections = [], isLoading: loadingCollections } =
+		useCollections();
 	const createMutation = useCreateCollectable();
 	const updateMutation = useUpdateCollectable();
+	const queryClient = useQueryClient();
 
 	const [images, setImages] = useState<string[]>([]);
 	const [newImageUrl, setNewImageUrl] = useState("");
+	const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
+	const [initialTagIds, setInitialTagIds] = useState<string[]>([]);
+	const [tagsInitializedFor, setTagsInitializedFor] = useState<string | null>(
+		null,
+	);
 
 	const {
 		register,
@@ -78,6 +97,29 @@ export function CollectableFormPage() {
 		}
 	}, [collectable, loadingCollectable, isEditing, reset]);
 
+	// Load attached tags once per collectable
+	useEffect(() => {
+		if (
+			isEditing &&
+			params.id &&
+			attachedTags &&
+			tagsInitializedFor !== params.id
+		) {
+			const ids = attachedTags.map((tag) => tag.id);
+			setSelectedTagIds(ids);
+			setInitialTagIds(ids);
+			setTagsInitializedFor(params.id);
+		}
+	}, [attachedTags, isEditing, params.id, tagsInitializedFor]);
+
+	const toggleTag = (tagId: string) => {
+		setSelectedTagIds((previous) =>
+			previous.includes(tagId)
+				? previous.filter((id) => id !== tagId)
+				: [...previous, tagId],
+		);
+	};
+
 	const onSubmit = async (data: CollectableFormData) => {
 		if (!shopId) {
 			toast({
@@ -100,12 +142,32 @@ export function CollectableFormPage() {
 						collection_id: data.collection_id || null,
 					},
 				});
+
+				const toAttach = selectedTagIds.filter(
+					(tagId) => !initialTagIds.includes(tagId),
+				);
+				const toDetach = initialTagIds.filter(
+					(tagId) => !selectedTagIds.includes(tagId),
+				);
+				await Promise.all([
+					...toAttach.map((tagId) =>
+						attachTagToCollectable(params.id!, tagId),
+					),
+					...toDetach.map((tagId) =>
+						detachTagFromCollectable(params.id!, tagId),
+					),
+				]);
+				setInitialTagIds(selectedTagIds);
+				queryClient.invalidateQueries({
+					queryKey: ["collectable", params.id, "tags"],
+				});
+
 				toast({
 					title: "Atualizado!",
 					description: "Colecionável salvo com sucesso",
 				});
 			} else {
-				await createMutation.mutateAsync({
+				const created = await createMutation.mutateAsync({
 					shop_id: shopId,
 					collection_id: data.collection_id || undefined,
 					name: data.name,
@@ -113,11 +175,22 @@ export function CollectableFormPage() {
 					images,
 					price: data.price,
 				});
+
+				if (created.id && selectedTagIds.length > 0) {
+					await Promise.all(
+						selectedTagIds.map((tagId) =>
+							attachTagToCollectable(created.id, tagId),
+						),
+					);
+				}
+
+				queryClient.invalidateQueries({ queryKey: ["collectables"] });
 				toast({
 					title: "Criado! 🎉",
-					description: "Colecionável publicado com sucesso",
+					description:
+						"Agora adicione ao menos uma variante para liberar o estoque.",
 				});
-				navigate("/dashboard/collectables");
+				navigate(`/dashboard/collectables/${created.id}/variants`);
 			}
 		} catch (error: any) {
 			const message =
@@ -367,14 +440,30 @@ export function CollectableFormPage() {
 								Coleção{" "}
 								<span className="text-muted-foreground">(opcional)</span>
 							</label>
-							<Input
+							<select
 								id="collection_id"
 								{...register("collection_id")}
-								placeholder="ID da coleção (UUID)"
-								disabled={isSubmitting}
-							/>
+								className="input-field"
+								disabled={isSubmitting || loadingCollections}
+							>
+								<option value="">Sem coleção</option>
+								{collections.map((collection) => (
+									<option key={collection.id} value={collection.id}>
+										{collection.name}
+										{collection.franchise ? ` — ${collection.franchise}` : ""}
+									</option>
+								))}
+							</select>
 							<p className="mt-1 text-xs text-muted-foreground">
-								Deixe em branco se não pertence a nenhuma coleção.
+								{collections.length === 0
+									? "Nenhuma coleção cadastrada. Crie uma em Coleções."
+									: "Agrupe este item em um set ou franquia."}{" "}
+								<Link
+									to="/dashboard/collections"
+									className="font-medium text-primary hover:underline"
+								>
+									Gerenciar coleções
+								</Link>
 							</p>
 						</div>
 					</CardContent>
@@ -482,6 +571,57 @@ export function CollectableFormPage() {
 						{images.length === 0 && (
 							<div className="aspect-video rounded-lg border-2 border-dashed border-border/50 flex items-center justify-center text-muted-foreground">
 								<p className="text-sm">Nenhuma imagem adicionada</p>
+							</div>
+						)}
+					</CardContent>
+				</Card>
+
+				{/* Tags */}
+				<Card>
+					<CardHeader>
+						<CardTitle className="font-display italic text-xl flex items-center gap-2">
+							<Tags className="h-5 w-5 text-primary" aria-hidden="true" />
+							Tags da loja
+						</CardTitle>
+						<CardDescription>
+							Marque as tags que aparecem neste colecionável. As tags são criadas
+							em{" "}
+							<Link
+								to="/dashboard/tags"
+								className="font-medium text-primary hover:underline"
+							>
+								Tags
+							</Link>
+							.
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						{shopTags.length === 0 ? (
+							<p className="text-sm text-muted-foreground">
+								Você ainda não criou tags para a loja.
+							</p>
+						) : (
+							<div className="flex flex-wrap gap-2" role="group" aria-label="Tags do colecionável">
+								{shopTags.map((tag) => {
+									const selected = selectedTagIds.includes(tag.id);
+									return (
+										<button
+											key={tag.id}
+											type="button"
+											onClick={() => toggleTag(tag.id)}
+											aria-pressed={selected}
+											disabled={isSubmitting}
+											className={cn(
+												"rounded-full border px-3 py-1.5 text-sm transition-colors",
+												selected
+													? "border-primary bg-primary/10 text-primary"
+													: "border-border/60 text-muted-foreground hover:border-primary/50 hover:text-foreground",
+											)}
+										>
+											{tag.name}
+										</button>
+									);
+								})}
 							</div>
 						)}
 					</CardContent>

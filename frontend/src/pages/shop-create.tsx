@@ -15,10 +15,11 @@ import { toast } from "@/hooks/use-toast";
 import { Image, Loader2, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export function ShopCreatePage() {
-	const { user } = useAuth();
+	const { user, refresh } = useAuth();
+	const navigate = useNavigate();
 	const createShopMutation = useCreateShop();
 	const [bannerPreview, setBannerPreview] = useState<string | null>(null);
 
@@ -47,6 +48,8 @@ export function ShopCreatePage() {
 				title: "Loja criada! 🎉",
 				description: "Sua loja está pronta. Comece a adicionar colecionáveis.",
 			});
+			await refresh();
+			navigate("/dashboard");
 		} catch (error: any) {
 			const message =
 				error.response?.data?.errors?.[0]?.message ||
