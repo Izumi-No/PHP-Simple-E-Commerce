@@ -402,7 +402,7 @@ export function CheckoutPage() {
 					<div className="min-w-0 space-y-6">
 						{cartLoading ? (
 							<CheckoutSkeleton />
-						) : items.length === 0 ? (
+						) : items.length === 0 && !order ? (
 							<div className="card-base p-10 text-center">
 								<span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-muted">
 									<ShoppingBag
@@ -422,11 +422,23 @@ export function CheckoutPage() {
 								</Button>
 							</div>
 						) : (
-							<form
-								onSubmit={handleSubmit(handleSubmitOrder)}
-								className="space-y-6"
-								noValidate
-							>
+							<>
+								{order && (
+									<div ref={paymentRef} className="scroll-mt-6">
+										<PixPayment
+											order={order}
+											onRegenerate={handleRegenerate}
+											onPaid={handlePaid}
+										/>
+									</div>
+								)}
+
+								{items.length > 0 && (
+									<form
+										onSubmit={handleSubmit(handleSubmitOrder)}
+										className="space-y-6"
+										noValidate
+									>
 								<section className="card-base p-5 sm:p-6">
 									<div className="flex items-center gap-2">
 										<Truck
@@ -741,21 +753,13 @@ export function CheckoutPage() {
 										)}
 									</section>
 								)}
-							</form>
-						)}
+								</form>
+							)}
+						</>
+					)}
+				</div>
 
-						{order && (
-							<div ref={paymentRef} className="scroll-mt-6">
-								<PixPayment
-									order={order}
-									onRegenerate={handleRegenerate}
-									onPaid={handlePaid}
-								/>
-							</div>
-						)}
-					</div>
-
-					{items.length > 0 && (
+				{items.length > 0 && (
 						<CheckoutSummary
 							items={items}
 							subtotal={subtotal}
